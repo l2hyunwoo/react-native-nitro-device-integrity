@@ -16,7 +16,7 @@
     "test:security": "node --test scripts/security-regressions.cjs",
     "clean": "del-cli packages/react-native/lib packages/react-native/nitrogen/generated packages/react-native/plugin/build packages/react-native/android/build packages/nitro-ui/nitrogen/generated example/android/build example/android/app/build example/ios/build",
     "changeset": "changeset",
-    "version-packages": "changeset version && yarn install --mode update-lockfile",
+    "version-packages": "changeset version && node scripts/sync-nitro-ui-version.mjs && yarn install --mode update-lockfile",
     "materialize": "node scripts/materialize.mjs"
   },
   "repository": {
