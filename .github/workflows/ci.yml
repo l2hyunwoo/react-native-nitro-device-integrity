@@ -261,6 +261,11 @@ jobs:
         working-directory: example-nitro-ui
         run: bun install --frozen-lockfile
 
+      - name: Type check the NitroUI example
+        if: matrix.platform == 'android'
+        working-directory: example-nitro-ui
+        run: bun run typecheck
+
       - name: Build the NitroUI example
         working-directory: example-nitro-ui
         run: |
