@@ -50,7 +50,7 @@ function demoView(integrity, hash = async () => 'hash') {
   let slot = 0;
   const jsx = (type, props) => ({ type, props });
   const { default: App } = loadTypeScript(
-    path.resolve(packageRoot, '../../example/integrity-demo/src/App.tsx'),
+    path.resolve(packageRoot, '../example/src/App.tsx'),
     {
       'react': {
         useMemo: (create) => create(),
@@ -203,7 +203,7 @@ test('availability check dependency is packaged at Android runtime', () => {
 
 test('demo SHA-256 matches native crypto for UTF-8, padding, and surrogate vectors', async () => {
   const { sha256Base64 } = loadTypeScript(
-    path.resolve(packageRoot, '../../example/integrity-demo/src/utils/hash.ts')
+    path.resolve(packageRoot, '../example/src/utils/hash.ts')
   );
   for (const input of [
     '',

@@ -1,5 +1,5 @@
 const path = require('path');
-const pkg = require('../../packages/react-native-nitro-device-integrity/package.json');
+const pkg = require('../package/package.json');
 
 module.exports = {
   project: {
@@ -9,7 +9,7 @@ module.exports = {
   },
   dependencies: {
     [pkg.name]: {
-      root: path.join(__dirname, '../../packages/react-native-nitro-device-integrity'),
+      root: path.join(__dirname, '../package'),
       platforms: {
         // Codegen script incorrectly fails without this
         // So we explicitly specify the platforms with empty object
