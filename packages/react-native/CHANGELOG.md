@@ -1,5 +1,11 @@
 # react-native-nitro-device-integrity
 
+## 2.0.0-next.1
+
+### Patch Changes
+
+- b277183: Include the LICENSE file in both 2.x packages.
+
 ## 0.1.2
 
 ### Patch Changes

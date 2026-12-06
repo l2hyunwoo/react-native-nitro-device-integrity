@@ -1,6 +1,6 @@
 {
   "name": "@nitro-device-integrity/react-native",
-  "version": "2.0.0-next.0",
+  "version": "2.0.0-next.1",
   "description": "React Native device attestation with Play Integrity, App Attest, and DeviceCheck using Nitro Modules",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
