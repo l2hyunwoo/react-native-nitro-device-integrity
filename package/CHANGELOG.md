@@ -1,5 +1,11 @@
 # react-native-nitro-device-integrity
 
+## 0.1.3
+
+### Patch Changes
+
+- f56f45f: Android: read the application context in one place. Behavior is unchanged.
+
 ## 0.1.2
 
 ### Patch Changes
