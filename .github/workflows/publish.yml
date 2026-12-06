@@ -192,8 +192,9 @@ jobs:
         if: steps.version.outputs.published != 'true'
         working-directory: package
         run: |
+          # npm 11 rejects `publish --dry-run` for a version that is already on npm, so a dry run only packs.
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            npm publish --dry-run --access public
+            npm pack --dry-run
           else
             npm publish --provenance --access public
           fi
