@@ -1,6 +1,6 @@
 {
   "name": "@nitro-device-integrity/nitro-ui",
-  "version": "2.0.0-next.0",
+  "version": "2.0.0-next.1",
   "description": "Hardware-backed device attestation (Play Integrity, App Attest, DeviceCheck) for NitroUI apps, built with Nitro",
   "license": "MIT",
   "type": "module",
