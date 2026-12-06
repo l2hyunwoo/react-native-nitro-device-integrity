@@ -1,37 +1,61 @@
-# react-native-nitro-device-integrity
+# @nitro-device-integrity
 
-[English](README.md) | **한국어**
+[English](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README.md) | [한국어](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README-ko.md)
 
-[Nitro Modules](https://nitro.margelo.com/)로 React Native에서 device attestation을 사용합니다.
+[Nitro](https://nitro.margelo.com/) v1로 React Native와 [NitroUI](https://github.com/margelo/nitro-ui)에서 device attestation을 사용합니다.
+
+> **2.x는 프리릴리스(`next` 태그)입니다.** 안정 버전은 Nitro 0.x 기반 1.x [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main)입니다.
+
+| 패키지                                                                                                       | 호스트          |
+| ------------------------------------------------------------------------------------------------------------ | --------------- |
+| [`@nitro-device-integrity/react-native`](https://www.npmjs.com/package/@nitro-device-integrity/react-native) | React Native 앱 |
+| [`@nitro-device-integrity/nitro-ui`](https://www.npmjs.com/package/@nitro-device-integrity/nitro-ui)         | NitroUI 앱      |
+
+두 패키지는 같은 소스에서 빌드하며 TypeScript API는 1.x와 같습니다. import 경로만 바뀝니다.
 
 | 플랫폼  | API                               |
 | ------- | --------------------------------- |
 | Android | Play Integrity Standard와 Classic |
 | iOS     | App Attest와 DeviceCheck          |
 
-[`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info)를 보완하는 선택 패키지입니다. 백엔드에서 검증할 토큰이 필요할 때 설치하세요. 핵심 기기 정보 라이브러리와 별도로 네이티브 의존성과 플랫폼 설정을 추가합니다.
-
 > **보호할 작업을 허용하기 전에 백엔드에서 발급된 토큰·attestation·assertion을 검증해야 합니다.** 라이브러리는 네이티브 API를 제공하며 요청을 신뢰할지는 서버에서 판단합니다.
 
-## 설치
+## 버전
+
+| 2.x            | Nitro(`nitro-core`, `react-native-nitro-modules`, `nitrogen`) | NitroUI          | React Native | iOS       | Android     |
+| -------------- | ------------------------------------------------------------- | ---------------- | ------------ | --------- | ----------- |
+| `2.0.0-next.*` | `1.0.0-alpha.nightly.137.gd4793c40b8b8`(정확한 버전)          | `>=0.3.0 <0.4.0` | `>=0.88.0`   | 16.0 이상 | API 24 이상 |
+
+Nitro v1은 알파 버전입니다. 표의 Nitro 버전을 그대로 사용하세요.
+
+## 설치: React Native
 
 ```sh
-yarn add react-native-nitro-device-integrity react-native-nitro-modules
-cd ios && pod install
+yarn add @nitro-device-integrity/react-native@next \
+  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
+  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-설치 후 네이티브 앱을 다시 빌드하세요. 패키지는 iOS 14.0 이상과 Android API 24 이상을 대상으로 하며 React Native와 Nitro 의존성은 더 높은 버전을 요구할 수 있습니다. 웹용 진입점은 없습니다.
-
+- **iOS:** Nitro v1은 CocoaPods가 아니라 Swift Package Manager로 빌드합니다. 앱의 iOS 배포 대상을 16.0 이상으로 설정하고 `npx react-native spm add --deintegrate`를 한 번 실행하세요. React Native CLI 20이 iOS 프로젝트를 찾을 수 있도록 내용이 없는 `ios/Podfile`은 남겨 두세요. 앱의 모든 네이티브 의존성에 `Package.swift`가 있어야 합니다.
 - **Android:** Google Play Services와 Play Integrity를 설정한 Google Cloud 프로젝트가 필요합니다. Play Console에서 프로젝트를 연결하고 프로젝트 번호를 사용하세요.
-- **iOS:** 앱 서명과 App Attest 기능을 설정하세요. DeviceCheck 서버 조회에는 Apple Developer 계정의 DeviceCheck 키가 필요합니다.
-- **Expo:** 선택적으로 적용하는 config plugin은 [Expo 설정 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
+- **iOS 계정:** 앱 서명과 App Attest 기능을 설정하세요. DeviceCheck 서버 조회에는 Apple Developer 계정의 DeviceCheck 키가 필요합니다.
+- **Expo:** React Native 패키지에는 1.x의 config plugin(`app.plugin.js`)이 들어 있습니다. [Expo 설정 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요. 2.x에서는 아직 검증하지 않았습니다.
 
-자세한 내용은 [플랫폼 설정](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)을 참고하세요.
+## 설치: NitroUI
+
+```sh
+bun add @nitro-device-integrity/nitro-ui@next
+bunx nitro-ui prepare
+```
+
+패키지에 Android Context 초기화 클래스(`nitroUI.android.activityInitializer`)가 선언되어 있으며 `nitro-ui prepare`가 이를 등록합니다. Android 호스트가 `NitroActivity` 밖에서 JavaScript를 시작하면 JavaScript를 시작하기 전에 `com.margelo.nitro.nitrodeviceintegrity.HostContext.initialize(context)`를 호출하세요. Context가 없으면 Context가 필요한 메서드는 해결 방법을 알려 주는 오류로 reject되고 `isSupported`는 `false`를 반환합니다.
+
+NitroUI 패키지는 React Native를 import하지 않습니다. 동기 멤버 두 개(`isSupported`, `providerType`)는 iOS 시뮬레이터와 Android 에뮬레이터에서 각각 16ms 미만이 걸렸습니다.
 
 ## 사용법
 
 ```ts
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native'; // 또는 '@nitro-device-integrity/nitro-ui'
 
 const integrity = createDeviceIntegrity();
 
@@ -51,7 +75,7 @@ console.log(integrity.isSupported);
 
 앱에서 요청 해시를 계산하고 결과를 백엔드로 보내세요. App Attest의 `clientDataHash`는 32바이트 SHA-256 해시를 base64로 인코딩한 값이어야 합니다. assertion의 client data에는 서버가 새로 발급한 challenge와 요청 payload를 포함하세요. `keyId`는 앱에서 저장해야 하며 라이브러리가 대신 보관하지 않습니다.
 
-네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `Error.message`의 접두사로 전달됩니다. 전체 예제, 입력 조건, 오류 접두사, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
+네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `Error.message`의 접두사로 전달됩니다. 전체 예제, 입력 조건, 오류 접두사, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)(1.x 기준, API는 같음)를 참고하세요.
 
 ## 제한 사항
 
@@ -61,7 +85,10 @@ console.log(integrity.isSupported);
 
 ## 예제와 기여
 
-[Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/example/README-ko.md)에서 클라이언트 흐름을 확인할 수 있습니다. 소스 설치와 테스트는 [기여 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING-ko.md)를 참고하세요.
+- [`example`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/example): React Native 앱
+- [`example-nitro-ui`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/example-nitro-ui): NitroUI 앱
+
+소스 설치와 테스트는 [기여 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING-ko.md)를 참고하세요.
 
 ## 라이선스
 

@@ -1,38 +1,61 @@
-# react-native-nitro-device-integrity
+# @nitro-device-integrity
 
-[English](README.md) | [한국어](README-ko.md)
+[English](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README.md) | [한국어](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/v2/README-ko.md)
 
-Device attestation for React Native, built on [Nitro Modules](https://nitro.margelo.com/).
+Device attestation for React Native and [NitroUI](https://github.com/margelo/nitro-ui), built on [Nitro](https://nitro.margelo.com/) v1.
+
+> **2.x is a prerelease (`next` tag).** The stable release is 1.x: [`react-native-nitro-device-integrity`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main) on Nitro 0.x.
+
+| Package                                                                                                      | Host              |
+| ------------------------------------------------------------------------------------------------------------ | ----------------- |
+| [`@nitro-device-integrity/react-native`](https://www.npmjs.com/package/@nitro-device-integrity/react-native) | React Native apps |
+| [`@nitro-device-integrity/nitro-ui`](https://www.npmjs.com/package/@nitro-device-integrity/nitro-ui)         | NitroUI apps      |
+
+Both packages are built from the same sources and have the same TypeScript API as 1.x. Only the import path changes.
 
 | Platform | APIs                                |
 | -------- | ----------------------------------- |
 | Android  | Play Integrity Standard and Classic |
 | iOS      | App Attest and DeviceCheck          |
 
-This optional package complements [`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info).
-Install it when your app needs tokens that your backend can verify. It adds native dependencies and platform setup separately from the core device information library.
-
 > **Your backend must verify the issued tokens, attestations, and assertions before accepting a protected action.** The library provides the native APIs; your server decides whether to trust a request.
 
-## Installation
+## Versions
+
+| 2.x            | Nitro (`nitro-core`, `react-native-nitro-modules`, `nitrogen`) | NitroUI          | React Native | iOS   | Android |
+| -------------- | -------------------------------------------------------------- | ---------------- | ------------ | ----- | ------- |
+| `2.0.0-next.*` | `1.0.0-alpha.nightly.137.gd4793c40b8b8` (exact)                | `>=0.3.0 <0.4.0` | `>=0.88.0`   | 16.0+ | API 24+ |
+
+Nitro v1 is an alpha. Use the exact Nitro version from the table.
+
+## Installation: React Native
 
 ```sh
-yarn add react-native-nitro-device-integrity react-native-nitro-modules
-cd ios && pod install
+yarn add @nitro-device-integrity/react-native@next \
+  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
+  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
 ```
 
-Rebuild your native app after installation. The package targets iOS 14.0+ and Android API 24+; React Native and Nitro dependencies can require newer versions. There is no web entry point.
-
+- **iOS:** Nitro v1 builds through Swift Package Manager, not CocoaPods. Set the app's iOS deployment target to 16.0 or later, then run `npx react-native spm add --deintegrate` once. Keep an empty `ios/Podfile`: React Native CLI 20 uses it to find the iOS project. Every native dependency of the app needs a `Package.swift`.
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
-- **iOS:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
-- **Expo:** see the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin) for the optional config plugin.
+- **iOS accounts:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
+- **Expo:** the React Native package includes the config plugin (`app.plugin.js`) from 1.x. See the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin). It has not been tested with 2.x.
 
-See [platform setup](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#setup-requirements) for details.
+## Installation: NitroUI
+
+```sh
+bun add @nitro-device-integrity/nitro-ui@next
+bunx nitro-ui prepare
+```
+
+The package declares its Android context initializer (`nitroUI.android.activityInitializer`), and `nitro-ui prepare` registers it. If your Android host starts JavaScript outside `NitroActivity`, call `com.margelo.nitro.nitrodeviceintegrity.HostContext.initialize(context)` before JavaScript starts. Without a context, methods that need it reject with an error that names this fix, and `isSupported` returns `false`.
+
+The NitroUI package does not import React Native. Its two synchronous members, `isSupported` and `providerType`, each took less than 16 ms on an iOS simulator and an Android emulator.
 
 ## Usage
 
 ```ts
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native'; // or '@nitro-device-integrity/nitro-ui'
 
 const integrity = createDeviceIntegrity();
 
@@ -52,7 +75,7 @@ console.log(integrity.isSupported);
 
 Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
 
-Native failures reject the returned promise. Error identifiers are prefixes in `Error.message`. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) for complete examples, input requirements, error prefixes, and server verification guidance.
+Native failures reject the returned promise. Error identifiers are prefixes in `Error.message`. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) (written for 1.x; the API is the same) for complete examples, input requirements, error prefixes, and server verification guidance.
 
 ## Limitations
 
@@ -62,7 +85,10 @@ Native failures reject the returned promise. Error identifiers are prefixes in `
 
 ## Examples and contributing
 
-The [Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/example) demonstrates the client flows. For source setup and tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md).
+- [`example`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/example): React Native app.
+- [`example-nitro-ui`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/example-nitro-ui): NitroUI app.
+
+For source setup and tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md).
 
 ## License
 
