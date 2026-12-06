@@ -9,7 +9,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 status=0
 
 cd "$root/packages/nitro-ui"
-files=$(npm pack --dry-run --json 2>/dev/null |
+files=$(npm pack --dry-run --json --ignore-scripts 2>/dev/null |
   node -e 'const [p] = JSON.parse(require("fs").readFileSync(0, "utf8"));
 for (const f of p.files) if (/\.(m?[jt]sx?|c[jt]s)$/.test(f.path)) console.log(f.path);')
 [[ -n $files ]] || { echo "no JS or TS files in the NitroUI pack" >&2; exit 1; }
