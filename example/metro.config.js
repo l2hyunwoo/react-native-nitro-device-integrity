@@ -15,4 +15,19 @@ const baseConfig = withMetroConfig(getDefaultConfig(__dirname), {
   dirname: __dirname,
 });
 
+// scripts/smoke.sh starts Metro with NITRO_SMOKE=1 so the debug app loads the
+// smoke runner in place of the demo UI without native or index.js changes.
+if (process.env.NITRO_SMOKE === '1') {
+  const indexPath = path.join(__dirname, 'index.js');
+  const resolve = baseConfig.resolver.resolveRequest;
+  baseConfig.resolver.resolveRequest = (context, moduleName, platform) =>
+    (resolve ?? context.resolveRequest)(
+      context,
+      moduleName === './src/App' && context.originModulePath === indexPath
+        ? './src/smoke/SmokeApp'
+        : moduleName,
+      platform
+    );
+}
+
 module.exports = baseConfig;

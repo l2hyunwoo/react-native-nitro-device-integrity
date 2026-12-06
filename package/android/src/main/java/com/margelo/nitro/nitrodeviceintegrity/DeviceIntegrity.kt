@@ -13,15 +13,12 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.play.core.integrity.IntegrityManagerFactory
 import com.google.android.play.core.integrity.IntegrityServiceException
 import com.google.android.play.core.integrity.IntegrityTokenRequest
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 
 @DoNotStrip
 class DeviceIntegrity : HybridDeviceIntegritySpec() {
     private val context: Context
-        get() =
-            NitroModules.applicationContext
-                ?: throw IllegalStateException("React context not available")
+        get() = HostContext.applicationContext
 
     private val standardIntegrity = StandardIntegrityProvider { IntegrityManagerFactory.createStandard(context) }
 
