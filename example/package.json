@@ -11,7 +11,8 @@
     "test:e2e": "react-native-harness",
     "test:e2e:ios": "react-native-harness --harnessRunner ios",
     "test:e2e:android": "react-native-harness --harnessRunner android",
-    "spm": "react-native spm"
+    "spm": "react-native spm",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@nitro-device-integrity/react-native": "workspace:*",

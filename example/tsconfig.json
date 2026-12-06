@@ -1,0 +1,17 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "types": [
+      "jest"
+    ],
+    "paths": {
+      "@nitro-device-integrity/react-native": [
+        "../packages/react-native/src/index"
+      ]
+    },
+    "resolvePackageJsonImports": true
+  },
+  "include": [
+    "src"
+  ]
+}
