@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Verify security patches
+        run: yarn test:security
+
+      - name: Run oxlint
+        run: yarn lint
+
+      - name: Run TypeScript type check
+        run: yarn typecheck
+
+      - name: Run regression tests
+        run: yarn test
+
+      - name: Build package
+        run: yarn prepare
+
+      - name: Check packed files
+        working-directory: package
+        run: |
+          # npm still prints lifecycle output on stdout, so read the JSON array that follows it.
+          npm pack --dry-run --json --ignore-scripts | node -e '
+            const out = require("fs").readFileSync(0, "utf8");
+            const files = JSON.parse(out.slice(out.indexOf("[\n")))[0].files.map((f) => f.path);
+            for (const required of ["lib/module/index.js", "lib/typescript/src/index.d.ts", "app.plugin.js", "NitroDeviceIntegrity.podspec", "nitro.json"]) {
+              if (!files.includes(required)) throw new Error(`missing ${required}`);
+            }
+            for (const prefix of ["nitrogen/generated/", "plugin/build/", "ios/", "android/src/main/"]) {
+              if (!files.some((f) => f.startsWith(prefix))) throw new Error(`missing ${prefix}`);
+            }
+            if (files.some((f) => f.startsWith("android/src/test/") || f.includes("__tests__"))) throw new Error("tests are packed");
+          '
+
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ios
+            runner: xcode-27
+          - platform: android
+            runner: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'yarn'
+
+      - name: Setup Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Gradle
+        if: matrix.platform == 'android'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Cache CocoaPods downloads
+        if: matrix.platform == 'ios'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-download-${{ runner.os }}-${{ hashFiles('example/ios/Podfile.lock') }}
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build package
+        run: yarn prepare
+
+      - name: Run Swift native regression tests
+        if: matrix.platform == 'ios'
+        run: yarn test:ios
+
+      - name: Run Android unit tests
+        if: matrix.platform == 'android'
+        run: yarn test:android
+
+      - name: Install Pods
+        if: matrix.platform == 'ios'
+        working-directory: example/ios
+        run: pod install
+
+      - name: Build iOS app
+        if: matrix.platform == 'ios'
+        working-directory: example
+        run: |
+          xcodebuild \
+            -workspace ios/NitroDeviceIntegrityDemo.xcworkspace \
+            -scheme NitroDeviceIntegrityDemo \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -derivedDataPath ios/build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Android app
+        if: matrix.platform == 'android'
+        working-directory: example/android
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
