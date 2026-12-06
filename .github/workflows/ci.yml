@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [v2]
   pull_request:
-    branches: [main]
+    branches: [v2]
 
 permissions:
   contents: read
@@ -12,6 +12,9 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  BUN_VERSION: 1.4.4
 
 jobs:
   lint:
@@ -21,13 +24,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version-file: .nvmrc
+          node-version: '22'
           cache: 'yarn'
 
       - name: Install dependencies
@@ -39,23 +40,84 @@ jobs:
       - name: Run oxlint
         run: yarn lint
 
+      - name: Generate nitrogen code
+        run: yarn nitrogen
+
       - name: Run TypeScript type check
         run: yarn typecheck
 
-      - name: Run regression tests
+      - name: Check host copies of packages/core
+        run: node scripts/materialize.mjs --check
+
+      - name: Run JS regression tests
         run: yarn test
 
-      - name: Build package
+  # 2.x keeps the 1.x public API: compare with main on every push and pull request.
+  public-api:
+    name: Public API
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install the NitroUI package
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
+
+      - name: Generate nitrogen code
+        run: yarn nitrogen
+
+      - name: Compare with main and between hosts
+        run: node scripts/compare-public-api.mjs --base origin/main
+
+      - name: Check host boundaries
+        run: bash scripts/check-boundaries.sh
+
+  package:
+    name: Package
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build library
         run: yarn prepare
 
       - name: Check packed files
-        working-directory: package
+        working-directory: packages/react-native
         run: |
           # npm still prints lifecycle output on stdout, so read the JSON array that follows it.
           npm pack --dry-run --json --ignore-scripts | node -e '
             const out = require("fs").readFileSync(0, "utf8");
             const files = JSON.parse(out.slice(out.indexOf("[\n")))[0].files.map((f) => f.path);
-            for (const required of ["lib/module/index.js", "lib/typescript/src/index.d.ts", "app.plugin.js", "NitroDeviceIntegrity.podspec", "nitro.json"]) {
+            for (const required of ["lib/module/index.js", "lib/typescript/src/index.d.ts", "app.plugin.js", "NitroDeviceIntegrity.podspec", "Package.swift", "nitro.json"]) {
               if (!files.includes(required)) throw new Error(`missing ${required}`);
             }
             for (const prefix of ["nitrogen/generated/", "plugin/build/", "ios/", "android/src/main/"]) {
@@ -64,29 +126,113 @@ jobs:
             if (files.some((f) => f.startsWith("android/src/test/") || f.includes("__tests__"))) throw new Error("tests are packed");
           '
 
-  build:
-    name: Build (${{ matrix.platform }})
-    runs-on: ${{ matrix.runner }}
+  build-ios:
+    name: Build iOS
+    runs-on: xcode-27
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: ios
-            runner: xcode-27
-          - platform: android
-            runner: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version-file: .nvmrc
+          node-version: '22'
           cache: 'yarn'
+
+      - name: Cache React Native SwiftPM artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/Caches/ReactNative/spm-artifacts
+          key: ${{ runner.os }}-rn-spm-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-rn-spm-
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build library
+        run: yarn prepare
+
+      # Nitro v1 builds iOS through Swift Package Manager (react-native spm), not CocoaPods.
+      - name: Run Swift native regression tests
+        run: yarn test:ios
+
+      - name: Set up Swift packages
+        working-directory: example
+        run: yarn react-native spm --yes
+
+      - name: Build iOS app
+        working-directory: example/ios
+        run: |
+          set -o pipefail
+          xcodebuild -project NitroDeviceIntegrityDemo.xcodeproj -scheme NitroDeviceIntegrityDemo \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ci -quiet CODE_SIGNING_ALLOWED=NO build
+
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Setup Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Gradle
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('example/android/**/*.gradle*', 'packages/react-native/android/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build library
+        run: yarn prepare
+
+      - name: Run Android unit tests
+        run: yarn test:android
+
+      - name: Build Android app
+        working-directory: example/android
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
+
+  build-nitro-ui:
+    name: Build NitroUI (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-26.04
+          - platform: ios
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Setup Java
         if: matrix.platform == 'android'
@@ -102,50 +248,24 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/gradle.properties') }}
+          key: ${{ runner.os }}-gradle-nitro-ui-${{ hashFiles('example-nitro-ui/android/gradle/wrapper/gradle-wrapper.properties', 'example-nitro-ui/android/**/*.gradle.kts', 'packages/nitro-ui/android/nitro-ui.gradle') }}
           restore-keys: |
-            gradle-${{ runner.os }}-
+            ${{ runner.os }}-gradle-nitro-ui-
 
-      - name: Cache CocoaPods downloads
-        if: matrix.platform == 'ios'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: pods-download-${{ runner.os }}-${{ hashFiles('example/ios/Podfile.lock') }}
+      # The example copies the package through `file:`, so generate its nitrogen code first.
+      - name: Install the NitroUI package
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
 
-      - name: Install dependencies
-        run: yarn install --immutable
+      - name: Install the NitroUI example
+        working-directory: example-nitro-ui
+        run: bun install --frozen-lockfile
 
-      - name: Build package
-        run: yarn prepare
-
-      - name: Run Swift native regression tests
-        if: matrix.platform == 'ios'
-        run: yarn test:ios
-
-      - name: Run Android unit tests
-        if: matrix.platform == 'android'
-        run: yarn test:android
-
-      - name: Install Pods
-        if: matrix.platform == 'ios'
-        working-directory: example/ios
-        run: pod install
-
-      - name: Build iOS app
-        if: matrix.platform == 'ios'
-        working-directory: example
+      - name: Build the NitroUI example
+        working-directory: example-nitro-ui
         run: |
-          xcodebuild \
-            -workspace ios/NitroDeviceIntegrityDemo.xcworkspace \
-            -scheme NitroDeviceIntegrityDemo \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -derivedDataPath ios/build \
-            -quiet \
-            CODE_SIGNING_ALLOWED=NO
-
-      - name: Build Android app
-        if: matrix.platform == 'android'
-        working-directory: example/android
-        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
+          if [[ "${{ matrix.platform }}" == android ]]; then
+            bun run nitro-ui android --build-only --abi x86_64
+          else
+            bun run nitro-ui ios --build-only
+          fi
