@@ -116,7 +116,13 @@ jobs:
       # A dry run shows the versions that merging the pending changesets would publish.
       - name: Apply pending changesets (dry run)
         if: env.DRY_RUN == 'true'
-        run: yarn version-packages
+        # changeset version exits 1 when no changesets are pending.
+        run: |
+          if find .changeset -maxdepth 1 -name '*.md' ! -name README.md | grep -q .; then
+            yarn version-packages
+          else
+            echo "No pending changesets; the current version is used."
+          fi
 
       # Both packages are built from the same sources and always share one prerelease version.
       # A rerun after a partial release resumes only when npm's gitHead proves the
