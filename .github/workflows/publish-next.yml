@@ -53,7 +53,7 @@ jobs:
           github-token: ${{ github.token }}
           version-script: yarn version-packages
           commit-message: 'chore(release): version packages (next)'
-          pr-title: 'chore(release): version packages (next)'
+          pr-title: 'chore(release): version packages'
           create-github-releases: false
           push-git-tags: false
 
@@ -219,16 +219,17 @@ jobs:
           if [ "$SKIP_NITRO_UI" != "true" ]; then (cd packages/nitro-ui && publish); fi
 
       # Tag only after npm accepts both packages so a failed publish can be retried.
-      - name: Create and push tag
+      # GITHUB_TOKEN cannot create a tag on v2: its workflow files differ from the default branch.
+      - name: Create tag
         if: steps.version.outputs.tagged != 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          GH_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             echo "DRY RUN: would tag $TAG at $(git rev-parse HEAD)"
           else
-            git tag "$TAG"
-            git push origin "$TAG"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$(git rev-parse HEAD)"
           fi
 
       - name: Create prerelease
