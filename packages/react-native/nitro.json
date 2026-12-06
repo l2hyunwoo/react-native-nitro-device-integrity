@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "react-native",
+  "cxxNamespace": ["nitrodeviceintegrity"],
+  "apple": {
+    "moduleName": "NitroDeviceIntegrity"
+  },
+  "android": {
+    "namespace": ["nitrodeviceintegrity"],
+    "cxxLibName": "NitroDeviceIntegrity"
+  },
+  "ignorePaths": ["**/node_modules"]
+}
