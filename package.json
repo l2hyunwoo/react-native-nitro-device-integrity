@@ -41,6 +41,7 @@
     "http-cache-semantics": "4.3.0",
     "nitrogen": "0.37.1",
     "oxlint": "1.57.0",
+    "prettier": "3.8.4",
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-builder-bob": "0.41.0",
