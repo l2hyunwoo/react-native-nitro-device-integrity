@@ -24,9 +24,9 @@ cd ios && pod install
 
 - **Android:** Google Play Services와 Play Integrity를 설정한 Google Cloud 프로젝트가 필요합니다. Play Console에서 프로젝트를 연결하고 프로젝트 번호를 사용하세요.
 - **iOS:** 앱 서명과 App Attest 기능을 설정하세요. DeviceCheck 서버 조회에는 Apple Developer 계정의 DeviceCheck 키가 필요합니다.
-- **Expo:** 선택적으로 적용하는 config plugin은 [Expo 설정 안내](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/guide/expo-setup)를 참고하세요.
+- **Expo:** 선택적으로 적용하는 config plugin은 [Expo 설정 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
 
-자세한 내용은 [플랫폼 설정](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-attestation#setup-requirements)을 참고하세요.
+자세한 내용은 [플랫폼 설정](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)을 참고하세요.
 
 ## 사용법
 
@@ -51,7 +51,7 @@ console.log(integrity.isSupported);
 
 앱에서 요청 해시를 계산하고 결과를 백엔드로 보내세요. App Attest의 `clientDataHash`는 32바이트 SHA-256 해시를 base64로 인코딩한 값이어야 합니다. assertion의 client data에는 서버가 새로 발급한 challenge와 요청 payload를 포함하세요. `keyId`는 앱에서 저장해야 하며 라이브러리가 대신 보관하지 않습니다.
 
-네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `Error.message`의 접두사로 전달됩니다. 전체 예제, 입력 조건, 오류 접두사, 서버 검증 안내는 [API 레퍼런스](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-attestation)를 참고하세요.
+네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `Error.message`의 접두사로 전달됩니다. 전체 예제, 입력 조건, 오류 접두사, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
 
 ## 제한 사항
 
@@ -61,7 +61,7 @@ console.log(integrity.isSupported);
 
 ## 예제와 기여
 
-[Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/example/integrity-demo/README-ko.md)에서 클라이언트 흐름을 확인할 수 있습니다. 소스 설치와 테스트는 [기여 안내](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/CONTRIBUTING-ko.md)를 참고하세요.
+[Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/example/README-ko.md)에서 클라이언트 흐름을 확인할 수 있습니다. 소스 설치와 테스트는 [기여 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING-ko.md)를 참고하세요.
 
 ## 라이선스
 

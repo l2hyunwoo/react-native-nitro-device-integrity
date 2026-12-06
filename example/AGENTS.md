@@ -29,7 +29,7 @@ Demonstration app for `react-native-nitro-device-integrity` (hardware-backed dev
 ### Working In This Directory
 - Run `yarn android` / `yarn ios` to launch the app
 - Run `yarn start` for Metro bundler
-- After changing the integrity package `.nitro.ts` API, run `yarn nitrogen:integrity` from the repo root
+- After changing the integrity package `.nitro.ts` API, run `yarn nitrogen` from the repo root
 
 ## Dependencies
 

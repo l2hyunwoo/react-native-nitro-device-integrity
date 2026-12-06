@@ -2,13 +2,13 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-Demonstration app for [`react-native-nitro-device-integrity`](../../packages/react-native-nitro-device-integrity) —
+Demonstration app for [`react-native-nitro-device-integrity`](../package) —
 opt-in, hardware-backed device attestation (Play Integrity on Android, App
 Attest + DeviceCheck on iOS).
 
 The app **issues** attestation tokens and shows them on screen (truncated). It
 does **not** verify them — verification is your server's job. See the
-[API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-attestation#server-verification-your-responsibility)
+[API documentation](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#server-verification-your-responsibility)
 for the server-side verification guide.
 
 ## What it shows
@@ -28,8 +28,8 @@ SHA-256 (`src/utils/hash.ts`) — no native crypto dependency.
 From the repository root:
 
 ```bash
-yarn integrity-demo ios      # iOS (real device required for App Attest)
-yarn integrity-demo android  # Android (needs Google Play Services)
+yarn example ios      # iOS (real device required for App Attest)
+yarn example android  # Android (needs Google Play Services)
 ```
 
 From this directory:
@@ -40,7 +40,7 @@ yarn ios
 yarn android
 ```
 
-After changing the package's `.nitro.ts` API, run `yarn nitrogen:integrity`
+After changing the package's `.nitro.ts` API, run `yarn nitrogen`
 from the repo root.
 
 ## Setup required for real tokens
@@ -70,27 +70,27 @@ thing to see).
 
 ## Device tests
 
-Install workspace dependencies and prepare the integrity package as described in [CONTRIBUTING](../../CONTRIBUTING.md#integrity-tests).
+Install workspace dependencies and prepare the integrity package as described in [CONTRIBUTING](../CONTRIBUTING.md#tests).
 
 1. Edit [rn-harness.config.mjs](rn-harness.config.mjs) to select an available simulator or connected Android device. The configured iOS runtime must be installed. You can override its version with `INTEGRITY_IOS_VERSION`.
 2. Install a **Debug** demo app on that same device. For iOS, replace `<configured simulator name>` with the name from the config:
 
    ```sh
-   yarn integrity-demo ios --mode Debug --simulator "<configured simulator name>" --no-packager
+   yarn example ios --mode Debug --simulator "<configured simulator name>" --no-packager
    ```
 
-   For Android, select the connected device in the config and install the Debug app with `yarn integrity-demo android --no-packager`.
+   For Android, select the connected device in the config and install the Debug app with `yarn example android --no-packager`.
 
 3. From the repository root, run the harness for that platform:
 
    ```sh
-   yarn integrity-demo test:e2e:ios
+   yarn example test:e2e:ios
    # Or, with the configured Android device connected:
-   yarn integrity-demo test:e2e:android
+   yarn example test:e2e:android
    ```
 
 The harness starts Metro. A Release app uses bundled JavaScript and cannot load these harness tests. Tests cover availability, invalid hash inputs, and native promise rejections across the JavaScript bridge. Simulator results confirm client behavior; real-device attestation and backend verification need separate checks.
 
 ## Production integration
 
-The demo uses fixed sample challenges and does not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-attestation#server-verification-your-responsibility).
+The demo uses fixed sample challenges and does not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#server-verification-your-responsibility).

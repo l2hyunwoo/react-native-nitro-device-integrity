@@ -2,9 +2,9 @@
 
 [English](README.md) | **한국어**
 
-선택적으로 설치하는 하드웨어 기반 device attestation 패키지 [`react-native-nitro-device-integrity`](../../packages/react-native-nitro-device-integrity/README-ko.md)의 예제입니다. Android는 Play Integrity, iOS는 App Attest + DeviceCheck를 사용합니다.
+선택적으로 설치하는 하드웨어 기반 device attestation 패키지 [`react-native-nitro-device-integrity`](../package/README-ko.md)의 예제입니다. Android는 Play Integrity, iOS는 App Attest + DeviceCheck를 사용합니다.
 
-앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. 발급한 토큰은 서버에서 검증해야 합니다. [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-attestation#server-verification-your-responsibility)의 서버 검증 안내를 참고하세요.
+앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. 발급한 토큰은 서버에서 검증해야 합니다. [API 문서](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)의 서버 검증 안내를 참고하세요.
 
 ## 표시하는 기능
 
@@ -20,8 +20,8 @@
 레포지터리 루트에서:
 
 ```bash
-yarn integrity-demo ios      # iOS (real device required for App Attest)
-yarn integrity-demo android  # Android (needs Google Play Services)
+yarn example ios      # iOS (real device required for App Attest)
+yarn example android  # Android (needs Google Play Services)
 ```
 
 이 디렉터리에서:
@@ -32,7 +32,7 @@ yarn ios
 yarn android
 ```
 
-패키지의 `.nitro.ts` API를 바꾸면 레포지터리 루트에서 `yarn nitrogen:integrity`를 실행하세요.
+패키지의 `.nitro.ts` API를 바꾸면 레포지터리 루트에서 `yarn nitrogen`를 실행하세요.
 
 ## 실제 토큰에 필요한 설정
 
@@ -54,27 +54,27 @@ provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 
 
 ## 기기 테스트
 
-[기여 안내](../../CONTRIBUTING-ko.md#integrity-테스트)에 따라 workspace 의존성을 설치하고 integrity 패키지를 준비하세요.
+[기여 안내](../CONTRIBUTING-ko.md#테스트)에 따라 workspace 의존성을 설치하고 integrity 패키지를 준비하세요.
 
 1. [rn-harness.config.mjs](rn-harness.config.mjs)에서 사용할 수 있는 시뮬레이터나 연결한 Android 기기를 선택하세요. 설정한 iOS 런타임이 설치되어 있어야 합니다. 버전은 `INTEGRITY_IOS_VERSION`으로 바꿀 수 있습니다.
 2. 같은 기기에 **Debug** 데모 앱을 설치하세요. iOS는 `<configured simulator name>`을 설정 파일의 시뮬레이터 이름으로 바꿉니다.
 
    ```sh
-   yarn integrity-demo ios --mode Debug --simulator "<configured simulator name>" --no-packager
+   yarn example ios --mode Debug --simulator "<configured simulator name>" --no-packager
    ```
 
-   Android는 설정 파일에서 연결한 기기를 선택하고 `yarn integrity-demo android --no-packager`로 Debug 앱을 설치하세요.
+   Android는 설정 파일에서 연결한 기기를 선택하고 `yarn example android --no-packager`로 Debug 앱을 설치하세요.
 
 3. 레포지터리 루트에서 해당 플랫폼의 하네스를 실행하세요.
 
    ```sh
-   yarn integrity-demo test:e2e:ios
+   yarn example test:e2e:ios
    # Or, with the configured Android device connected:
-   yarn integrity-demo test:e2e:android
+   yarn example test:e2e:android
    ```
 
 하네스가 Metro를 시작합니다. Release 앱은 번들에 포함된 JavaScript를 사용하므로 이 테스트를 불러올 수 없습니다. 지원 여부, 잘못된 해시 입력, JavaScript 브리지를 거치는 네이티브 promise reject를 검사합니다. 시뮬레이터 결과는 클라이언트 동작을 확인하며 실기기의 attestation과 백엔드 검증은 별도로 확인해야 합니다.
 
 ## 실제 서비스에 적용하기
 
-데모는 고정된 테스트 challenge를 사용하고 토큰을 검증하지 않습니다. 실제 앱은 서버에서 새로운 일회용 challenge를 받고 보호할 작업을 허용하기 전에 발급 결과를 검증해야 합니다. [Attestation API와 서버 검증 안내](https://l2hyunwoo.github.io/react-native-nitro-device-info/ko/api/device-attestation#server-verification-your-responsibility)를 참고하세요.
+데모는 고정된 테스트 challenge를 사용하고 토큰을 검증하지 않습니다. 실제 앱은 서버에서 새로운 일회용 challenge를 받고 보호할 작업을 허용하기 전에 발급 결과를 검증해야 합니다. [Attestation API와 서버 검증 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.

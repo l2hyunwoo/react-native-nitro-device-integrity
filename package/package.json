@@ -56,15 +56,15 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/l2hyunwoo/react-native-nitro-device-info.git",
-    "directory": "packages/react-native-nitro-device-integrity"
+    "url": "git+https://github.com/l2hyunwoo/react-native-nitro-device-integrity.git",
+    "directory": "package"
   },
   "author": "HyunWoo Lee <l2hyunwoo@gmail.com> (https://github.com/l2hyunwoo)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/l2hyunwoo/react-native-nitro-device-info/issues"
+    "url": "https://github.com/l2hyunwoo/react-native-nitro-device-integrity/issues"
   },
-  "homepage": "https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/main/packages/react-native-nitro-device-integrity#readme",
+  "homepage": "https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/package#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"

@@ -25,9 +25,9 @@ Rebuild your native app after installation. The package targets iOS 14.0+ and An
 
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
 - **iOS:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
-- **Expo:** see the [Expo setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-info/guide/expo-setup) for the optional config plugin.
+- **Expo:** see the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin) for the optional config plugin.
 
-See [platform setup](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-attestation#setup-requirements) for details.
+See [platform setup](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#setup-requirements) for details.
 
 ## Usage
 
@@ -52,7 +52,7 @@ console.log(integrity.isSupported);
 
 Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
 
-Native failures reject the returned promise. Error identifiers are prefixes in `Error.message`. See the [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-attestation) for complete examples, input requirements, error prefixes, and server verification guidance.
+Native failures reject the returned promise. Error identifiers are prefixes in `Error.message`. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) for complete examples, input requirements, error prefixes, and server verification guidance.
 
 ## Limitations
 
@@ -62,7 +62,7 @@ Native failures reject the returned promise. Error identifiers are prefixes in `
 
 ## Examples and contributing
 
-The [Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/main/example/integrity-demo) demonstrates the client flows. For source setup and tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-info/blob/main/CONTRIBUTING.md).
+The [Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/example) demonstrates the client flows. For source setup and tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md).
 
 ## License
 
