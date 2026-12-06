@@ -3,11 +3,11 @@
 **Server-verifiable, hardware-backed** device attestation via the opt-in package
 `react-native-nitro-device-integrity`.
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span>
+_Since v0.1.0_
 
 The version badges on this page refer to the integrity package. [v0.1.0 on npm](https://www.npmjs.com/package/react-native-nitro-device-integrity/v/0.1.0) corresponds to [this source](https://github.com/l2hyunwoo/react-native-nitro-device-info/tree/react-native-nitro-device-integrity%400.1.0/packages/react-native-nitro-device-integrity).
 
-Read the [availability badge definitions](/api/#availability-badges). Its pod targets iOS 14+ and its Android module targets API 24+. Dependencies can require higher minimums. There is no web entry point.
+Read the [availability badge definitions](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/#availability-badges). Its pod targets iOS 14+ and its Android module targets API 24+. Dependencies can require higher minimums. There is no web entry point.
 
 - **Android** → [Play Integrity API](https://developer.android.com/google/play/integrity)
 - **iOS** → [App Attest (`DCAppAttestService`)](https://developer.apple.com/documentation/devicecheck/dcappattestservice) + [DeviceCheck (`DCDevice`)](https://developer.apple.com/documentation/devicecheck/dcdevice)
@@ -16,24 +16,26 @@ This is a **separate, opt-in package** from the core library. Install it only if
 you need real attestation; it pulls in Play Integrity / App Attest dependencies
 and requires Google Cloud / Apple console setup.
 
-:::tip Attestation vs. local detection
-This API **complements** the core [Device Integrity API](./device-integrity).
-
-- **Local detection** ([`isDeviceCompromised()`](./device-integrity)) — instant,
-  offline, easily bypassed. A first-line pre-filter.
-- **Attestation** (this page) — platform-issued results that your **server verifies**.
-
-Apply your access policy using verified attestation results together with other
-risk signals for your service.
-:::
+> [!TIP]
+> **Attestation vs. local detection**
+>
+> This API **complements** the core [Device Integrity API](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-integrity).
+>
+> - **Local detection** ([`isDeviceCompromised()`](https://l2hyunwoo.github.io/react-native-nitro-device-info/api/device-integrity)) — instant,
+>   offline, easily bypassed. A first-line pre-filter.
+> - **Attestation** (this page) — platform-issued results that your **server verifies**.
+>
+> Apply your access policy using verified attestation results together with other
+> risk signals for your service.
 
 ## The responsibility boundary
 
-:::warning This library issues tokens. It does not verify them.
-Token, attestation, and assertion methods return **opaque** values. These values
-alone do not establish device trust. Send them to your backend for verification
-before deciding whether to accept a protected action.
-:::
+> [!WARNING]
+> **This library issues tokens. It does not verify them.**
+>
+> Token, attestation, and assertion methods return **opaque** values. These values
+> alone do not establish device trust. Send them to your backend for verification
+> before deciding whether to accept a protected action.
 
 | Responsibility | Owner |
 |---|---|
@@ -65,7 +67,7 @@ const integrity = createDeviceIntegrity();
 
 #### `isSupported`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android API 24+ · Web: unavailable_
 
 ```typescript
 readonly isSupported: boolean
@@ -77,7 +79,7 @@ iOS, `DCAppAttestService.shared.isSupported` — always `false` on the Simulator
 
 #### `providerType`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android API 24+ · Web: unavailable_
 
 ```typescript
 readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
@@ -92,7 +94,7 @@ calling platform-specific methods.
 
 #### `prepareStandardProvider()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS: rejects</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS: rejects · Android API 24+ · Web: unavailable_
 
 ```typescript
 prepareStandardProvider(cloudProjectNumber: string): Promise<void>
@@ -109,7 +111,7 @@ example, a network failure is `STANDARD_INTEGRITY_ERROR_-3`. On iOS:
 
 #### `requestIntegrityToken()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS: rejects</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS: rejects · Android API 24+ · Web: unavailable_
 
 ```typescript
 requestIntegrityToken(requestHash: string): Promise<string>
@@ -125,7 +127,7 @@ opaque, encrypted token string.
 
 #### `requestClassicIntegrityToken()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--warning">iOS: rejects</span> <span class="rp-badge rp-badge--info">Android API 24+</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS: rejects · Android API 24+ · Web: unavailable_
 
 ```typescript
 requestClassicIntegrityToken(nonce: string, cloudProjectNumber: string): Promise<string>
@@ -141,7 +143,7 @@ base64 value of 16–500 bytes.
 
 #### `generateKey()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: rejects</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android: rejects · Web: unavailable_
 
 ```typescript
 generateKey(): Promise<string>
@@ -149,15 +151,16 @@ generateKey(): Promise<string>
 
 Generates an App Attest key pair in the Secure Enclave and returns its `keyId`.
 
-:::warning Persist the keyId yourself
-The `keyId` is the only handle to this key — store it (e.g. Keychain). The
-library does not persist `keyId`. App Attest keys **do not survive app reinstall**;
-regenerate on `DCError.invalidKey`.
-:::
+> [!WARNING]
+> **Persist the keyId yourself**
+>
+> The `keyId` is the only handle to this key — store it (e.g. Keychain). The
+> library does not persist `keyId`. App Attest keys **do not survive app reinstall**;
+> regenerate on `DCError.invalidKey`.
 
 #### `attestKey()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: rejects</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android: rejects · Web: unavailable_
 
 ```typescript
 attestKey(keyId: string, clientDataHash: string): Promise<string>
@@ -172,7 +175,7 @@ opaque CBOR attestation object.
 
 #### `generateAssertion()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: rejects</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android: rejects · Web: unavailable_
 
 ```typescript
 generateAssertion(keyId: string, clientDataHash: string): Promise<string>
@@ -190,7 +193,7 @@ monotonic counter to detect replays.
 
 #### `getDeviceCheckToken()`
 
-<span class="rp-badge rp-badge--tip">Since v0.1.0</span> <span class="rp-badge rp-badge--info">iOS 14+</span> <span class="rp-badge rp-badge--warning">Android: rejects</span> <span class="rp-badge rp-badge--warning">Web: unavailable</span>
+_Since v0.1.0 · iOS 14+ · Android: rejects · Web: unavailable_
 
 ```typescript
 getDeviceCheckToken(): Promise<string>
@@ -305,28 +308,29 @@ See [Validating apps that connect to your server](https://developer.apple.com/do
 3. For DeviceCheck server queries, create a DeviceCheck `.p8` key in the Apple
    Developer portal.
 
-:::info The library configures none of this
-All of the above lives in your developer accounts and app target. The library
-cannot set it up — it only issues tokens once your app is configured.
-:::
+> [!NOTE]
+> **The library configures none of this**
+>
+> All of the above lives in your developer accounts and app target. The library
+> cannot set it up — it only issues tokens once your app is configured.
 
 ## Limitations
 
-:::warning Attestation limits
-
-- **App Attest is not a jailbreak detector.** It proves a genuine, unmodified
-  app on genuine Apple hardware — use it as a *positive* signal.
-- **Availability is separate from the verdict.** `isSupported` is `false` on the
-  iOS Simulator. Google Play Services availability on Android does not guarantee
-  token issuance or any integrity verdict. Check the [Play Integrity verdicts](https://developer.android.com/google/play/integrity/verdicts) on your server.
-- **Bypasses exist** (e.g. PlayIntegrityFix). Attestation is one signal in a
-  broader anti-abuse strategy, not an absolute guarantee.
-- **Network + console configuration required.** Without them, token issuance
-  rejects — handle the rejection; don't treat it as "safe".
-- **App Attest throttling**: Apple rate-limits `attestKey`. Control call
-  frequency in your app; the library adds no automatic retries or timers for App Attest calls.
-
-:::
+> [!WARNING]
+> **Attestation limits**
+>
+>
+> - **App Attest is not a jailbreak detector.** It proves a genuine, unmodified
+>   app on genuine Apple hardware — use it as a *positive* signal.
+> - **Availability is separate from the verdict.** `isSupported` is `false` on the
+>   iOS Simulator. Google Play Services availability on Android does not guarantee
+>   token issuance or any integrity verdict. Check the [Play Integrity verdicts](https://developer.android.com/google/play/integrity/verdicts) on your server.
+> - **Bypasses exist** (e.g. PlayIntegrityFix). Attestation is one signal in a
+>   broader anti-abuse strategy, not an absolute guarantee.
+> - **Network + console configuration required.** Without them, token issuance
+>   rejects — handle the rejection; don't treat it as "safe".
+> - **App Attest throttling**: Apple rate-limits `attestKey`. Control call
+>   frequency in your app; the library adds no automatic retries or timers for App Attest calls.
 
 ## Expo config plugin
 
@@ -357,9 +361,10 @@ npx expo install react-native-nitro-device-integrity
 
 The entitlement value is always written as `development`. iOS ignores it on builds distributed through TestFlight or the App Store and uses the production environment automatically, so a single value is correct for both.
 
-:::warning App Attest also needs a portal capability
-The plugin writes the entitlement, but it cannot enable the App Attest capability on your App ID. Turn on **App Attest** for your App ID in the Apple Developer portal (or let EAS / Xcode automatic signing manage it). Without that capability the build fails to sign (error `0xE8008016`).
-:::
+> [!WARNING]
+> **App Attest also needs a portal capability**
+>
+> The plugin writes the entitlement, but it cannot enable the App Attest capability on your App ID. Turn on **App Attest** for your App ID in the Apple Developer portal (or let EAS / Xcode automatic signing manage it). Without that capability the build fails to sign (error `0xE8008016`).
 
 Play Integrity (Android) and DeviceCheck (iOS) need no entitlement or permission — only a runtime `cloudProjectNumber` for Play Integrity — so they require no config plugin.
 
