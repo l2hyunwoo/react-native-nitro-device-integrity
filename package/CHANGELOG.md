@@ -1,5 +1,11 @@
 # react-native-nitro-device-integrity
 
+## 0.1.2
+
+### Patch Changes
+
+- 1faa902: Move the source to its own repository, l2hyunwoo/react-native-nitro-device-integrity. Package metadata, the podspec source and README links now point there. The API and native code are unchanged.
+
 ## 0.1.1
 
 ### Patch Changes
