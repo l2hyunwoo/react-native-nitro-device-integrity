@@ -8,16 +8,17 @@
     "start": "react-native start",
     "build:android": "react-native build-android --extra-params \"--no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a\"",
     "build:ios": "react-native build-ios --mode Debug",
-    "pod": "cd ios && pod install",
     "test:e2e": "react-native-harness",
     "test:e2e:ios": "react-native-harness --harnessRunner ios",
-    "test:e2e:android": "react-native-harness --harnessRunner android"
+    "test:e2e:android": "react-native-harness --harnessRunner android",
+    "spm": "react-native spm"
   },
   "dependencies": {
+    "@nitro-device-integrity/react-native": "workspace:*",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "react-native-nitro-device-integrity": "workspace:*",
-    "react-native-nitro-modules": "^0.37.1"
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
   },
   "devDependencies": {
     "@babel/core": "^8.0.6",

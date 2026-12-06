@@ -1,0 +1,12 @@
+android {
+  defaultConfig {
+    consumerProguardFiles(new File(buildscript.sourceFile.parentFile, "proguard-rules.pro"))
+  }
+}
+
+dependencies {
+  // Play Integrity API (runtime-required: token issuance)
+  implementation("com.google.android.play:integrity:1.6.0")
+  // Google Play Services availability check (isSupported / providerType)
+  implementation("com.google.android.gms:play-services-base:18.5.0")
+}

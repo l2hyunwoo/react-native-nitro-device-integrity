@@ -3307,6 +3307,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@nitro-device-integrity/react-native@workspace:*, @nitro-device-integrity/react-native@workspace:packages/react-native":
+  version: 0.0.0-use.local
+  resolution: "@nitro-device-integrity/react-native@workspace:packages/react-native"
+  dependencies:
+    "@expo/config-plugins": "npm:~56.0.9"
+    "@types/react": "npm:19.2.17"
+    del-cli: "npm:7.0.0"
+    nitro-core: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
+    nitrogen: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
+    react: "npm:19.3.0"
+    react-native: "npm:0.88.0"
+    react-native-builder-bob: "npm:0.41.0"
+    react-native-nitro-modules: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
+    typescript: "npm:5.9.3"
+  peerDependencies:
+    nitro-core: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+    react: "*"
+    react-native: ">=0.88.0"
+    react-native-nitro-modules: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+  languageName: unknown
+  linkType: soft
+
 "@nodable/entities@npm:^2.1.0":
   version: 2.2.0
   resolution: "@nodable/entities@npm:2.2.0"
@@ -9254,25 +9276,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nitro-core@npm:0.37.2":
-  version: 0.37.2
-  resolution: "nitro-core@npm:0.37.2"
-  checksum: 10c0/03f5a50ed5a88777e10851de80808f8576a49443b48cbd933016a87bbc4b6d1381c98701ae0ebfc1163624e33214a760e4033c132daf931268db6f0e8c2cafd1
+"nitro-core@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8":
+  version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+  resolution: "nitro-core@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  checksum: 10c0/ab8fa7168871a1e50f50a8b5a8b2a6781b455f9a408f94247da3a05aa7558db8ea69a7137c9f8906540725623cf969630b55696e03255625a0745b80f149c1ab
   languageName: node
   linkType: hard
 
-"nitrogen@npm:0.37.1":
-  version: 0.37.1
-  resolution: "nitrogen@npm:0.37.1"
+"nitrogen@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8":
+  version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+  resolution: "nitrogen@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
   dependencies:
     chalk: "npm:^5.3.0"
-    react-native-nitro-modules: "npm:^0.37.1"
+    nitro-core: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
     ts-morph: "npm:^28.0.0"
-    yargs: "npm:^18.0.0"
+    yargs: "npm:^18.1.0"
     zod: "npm:^4.4.3"
   bin:
-    nitrogen: lib/index.js
-  checksum: 10c0/2f0aef19427a58dde9c3e9da9151381c21e0479c0e7fceb55131039201113f3eacd8c5cc01e5b408d4ba86dba8d9a7210d7189144cc35fdde83db950f34c29bd
+    nitrogen: bin/nitrogen.js
+  checksum: 10c0/a80340b8cd5d8d9543536321eb7f92377a8bcdc67c1ce41e226c3a0b9668f72b1fd933ee233d35c5738e136b2f68c28f5ef97563d2e2346e98c6c2e9047c0d4e
   languageName: node
   linkType: hard
 
@@ -10006,6 +10028,7 @@ __metadata:
     "@babel/core": "npm:^8.0.6"
     "@babel/preset-env": "npm:^7.29.7"
     "@babel/runtime": "npm:^7.29.7"
+    "@nitro-device-integrity/react-native": "workspace:*"
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/cli-platform-android": "npm:20.2.0"
     "@react-native-community/cli-platform-ios": "npm:20.2.0"
@@ -10017,13 +10040,13 @@ __metadata:
     "@types/jest": "npm:^29.5.14"
     "@types/react": "npm:^19.2.0"
     jest-cli: "npm:^29.7.0"
+    nitro-core: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
     react: "npm:19.3.0"
     react-native: "npm:0.88.0"
     react-native-builder-bob: "npm:^0.41.0"
     react-native-harness: "npm:^1.6.0"
     react-native-monorepo-config: "npm:^0.4.0"
-    react-native-nitro-device-integrity: "workspace:*"
-    react-native-nitro-modules: "npm:^0.37.1"
+    react-native-nitro-modules: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
   languageName: unknown
   linkType: soft
 
@@ -10040,13 +10063,14 @@ __metadata:
     commitlint: "npm:21.0.2"
     del-cli: "npm:7.0.0"
     http-cache-semantics: "npm:4.3.0"
-    nitrogen: "npm:0.37.1"
+    nitro-core: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
+    nitrogen: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
     oxlint: "npm:1.57.0"
     prettier: "npm:3.8.4"
     react: "npm:19.3.0"
     react-native: "npm:0.88.0"
     react-native-builder-bob: "npm:0.41.0"
-    react-native-nitro-modules: "npm:0.37.1"
+    react-native-nitro-modules: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
     typescript: "npm:5.9.3"
   dependenciesMeta:
     "@evilmartians/lefthook":
@@ -10054,41 +10078,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"react-native-nitro-device-integrity@workspace:*, react-native-nitro-device-integrity@workspace:package":
-  version: 0.0.0-use.local
-  resolution: "react-native-nitro-device-integrity@workspace:package"
+"react-native-nitro-modules@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8":
+  version: 1.0.0-alpha.nightly.137.gd4793c40b8b8
+  resolution: "react-native-nitro-modules@npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
   dependencies:
-    "@expo/config-plugins": "npm:~56.0.9"
-    del-cli: "npm:7.0.0"
-    nitrogen: "npm:0.37.1"
-    react-native-builder-bob: "npm:0.41.0"
-    typescript: "npm:5.9.3"
+    nitro-core: "npm:1.0.0-alpha.nightly.137.gd4793c40b8b8"
   peerDependencies:
     react: "*"
-    react-native: "*"
-    react-native-nitro-modules: ">=0.35.0 <1.0.0"
-  languageName: unknown
-  linkType: soft
-
-"react-native-nitro-modules@npm:0.37.1":
-  version: 0.37.1
-  resolution: "react-native-nitro-modules@npm:0.37.1"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/5178f2ee891cb746b084fdf382b6020e366d8e4a81922a3f1d60a453d34fca6ebb1b00c4c28785c36385bc182ab76a30cba70441c39abbc25d3ad54db612e46e
-  languageName: node
-  linkType: hard
-
-"react-native-nitro-modules@npm:^0.37.1":
-  version: 0.37.2
-  resolution: "react-native-nitro-modules@npm:0.37.2"
-  dependencies:
-    nitro-core: "npm:0.37.2"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/226396e7e355e4c1962b8f8742eea9efd6f04bc322b264b7d6133757c16a59d431005610ca2f4dd2e7ef125cc5e05e5c3be042a1bb0d5846b995f77af6647541
+    react-native: ">=0.88.0"
+  checksum: 10c0/c5dce38f32ff96c6c29dd2a08686360942b05b4ee17913170db08591e66c26d4290eafc6ada7732b35020cd1ffeedca5a9d17ffc97f3f2139d7a6a3dd1d8cbfe
   languageName: node
   linkType: hard
 
@@ -11688,7 +11686,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:^18.0.0":
+"yargs@npm:^18.0.0, yargs@npm:^18.1.0":
   version: 18.2.0
   resolution: "yargs@npm:18.2.0"
   dependencies:

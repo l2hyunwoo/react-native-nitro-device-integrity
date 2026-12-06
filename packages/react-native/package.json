@@ -1,0 +1,125 @@
+{
+  "name": "@nitro-device-integrity/react-native",
+  "version": "2.0.0-next.0",
+  "description": "React Native device attestation with Play Integrity, App Attest, and DeviceCheck using Nitro Modules",
+  "main": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./lib/typescript/src/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "README-ko.md",
+    "src",
+    "lib",
+    "android",
+    "ios",
+    "cpp",
+    "nitrogen",
+    "nitro.json",
+    "*.podspec",
+    "Package.swift",
+    "react-native.config.js",
+    "app.plugin.js",
+    "plugin/build/**",
+    "!ios/build",
+    "!android/build",
+    "!android/src/test",
+    "!android/gradle",
+    "!android/gradlew",
+    "!android/gradlew.bat",
+    "!android/local.properties",
+    "!**/__tests__",
+    "!**/__fixtures__",
+    "!**/__mocks__",
+    "!**/.*"
+  ],
+  "scripts": {
+    "prepare": "nitrogen && bob build && yarn build:plugin",
+    "build:plugin": "tsc --project plugin/tsconfig.json",
+    "nitrogen": "nitrogen",
+    "typecheck": "tsc --noEmit",
+    "clean": "del-cli lib nitrogen/generated android/build ios/build plugin/build"
+  },
+  "keywords": [
+    "react-native",
+    "ios",
+    "android",
+    "play-integrity",
+    "app-attest",
+    "devicecheck",
+    "attestation",
+    "device-integrity"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l2hyunwoo/react-native-nitro-device-integrity.git",
+    "directory": "packages/react-native"
+  },
+  "author": "HyunWoo Lee <l2hyunwoo@gmail.com> (https://github.com/l2hyunwoo)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/l2hyunwoo/react-native-nitro-device-integrity/issues"
+  },
+  "homepage": "https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/packages/react-native#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "next"
+  },
+  "peerDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "react": "*",
+    "react-native": ">=0.88.0",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "devDependencies": {
+    "@expo/config-plugins": "~56.0.9",
+    "@types/react": "19.2.17",
+    "del-cli": "7.0.0",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "react-native-builder-bob": "0.41.0",
+    "react-native-nitro-modules": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "typescript": "5.9.3"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": false,
+          "configFile": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  },
+  "create-react-native-library": {
+    "languages": "kotlin-swift",
+    "type": "nitro-module",
+    "version": "0.54.7"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "swiftpmConfig": {
+    "name": "NitroDeviceIntegrity",
+    "dependencies": [
+      "react-native-nitro-modules"
+    ]
+  }
+}
