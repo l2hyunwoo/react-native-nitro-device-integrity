@@ -5,10 +5,10 @@ import { Platform, Text } from 'react-native';
 import {
   DeviceIntegrityModule,
   type DeviceIntegrity,
-} from 'react-native-nitro-device-integrity';
-import type { HybridObject } from 'react-native-nitro-modules';
+} from '@nitro-device-integrity/react-native';
+import type { HybridObject } from 'nitro-core';
 
-type Member = Exclude<keyof DeviceIntegrity, keyof HybridObject<{}>>;
+type Member = Exclude<keyof DeviceIntegrity, keyof HybridObject>;
 
 const CALL_TIMEOUT_MS = 5000;
 // Keeps each log line below the iOS unified-log and logcat truncation limits.

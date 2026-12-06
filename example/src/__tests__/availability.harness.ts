@@ -8,7 +8,7 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 

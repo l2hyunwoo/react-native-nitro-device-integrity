@@ -19,7 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 import { ResultCard, type ResultState } from './components/ResultCard';
 import { sha256Base64 } from './utils/hash';
 
