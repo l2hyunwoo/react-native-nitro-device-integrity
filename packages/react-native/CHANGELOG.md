@@ -1,5 +1,15 @@
 # react-native-nitro-device-integrity
 
+## 2.0.0-next.2
+
+### Minor Changes
+
+- 3e1013a: Add `error.code` to library errors on iOS and Android. `error.message` now starts with the same code, as documented, and `error.cause` holds the original native error. Errors without a documented code are unchanged.
+
+### Patch Changes
+
+- 3ef6013: Update the 2.x packages for React Native 0.89 and NitroUI 0.8. `@nitro-device-integrity/react-native` now requires `react-native-nitro-modules` and `nitro-core` `1.0.0-nightly.145.g8bde43445887`. `@nitro-device-integrity/nitro-ui` now requires NitroUI `>=0.8.0 <0.9.0` and stays on Nitro `1.0.0-alpha.nightly.137.gd4793c40b8b8`, the version that NitroUI pins. On Android, React Native 0.89 apps need one temporary Gradle setting, which the README describes.
+
 ## 2.0.0-next.1
 
 ### Patch Changes
