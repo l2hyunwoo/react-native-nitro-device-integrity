@@ -27,7 +27,6 @@ yarn example android  # Android (needs Google Play Services)
 이 디렉터리에서:
 
 ```bash
-yarn pod    # iOS: pod install
 yarn ios
 yarn android
 ```

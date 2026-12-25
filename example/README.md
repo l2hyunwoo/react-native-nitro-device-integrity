@@ -35,7 +35,6 @@ yarn example android  # Android (needs Google Play Services)
 From this directory:
 
 ```bash
-yarn pod    # iOS: pod install
 yarn ios
 yarn android
 ```

@@ -18,3 +18,11 @@ package versions even when Yarn installs patched code.
   private response with `max-stale` without this patch.
 
 The documentation site uses Rspress 2 and no longer depends on either package.
+
+## Build patch
+
+- **react-native-nitro-modules 1.0.0-nightly.145:** set the folly compile definitions
+  that React Native 0.89 needs on Android. Without them, the `NitroModules` target
+  fails with `'folly/folly-config.h' file not found`. This patch only affects this
+  repository. Apps use the Gradle setting from the README instead. Remove the patch
+  after an update to a Nitro release that sets these definitions.
