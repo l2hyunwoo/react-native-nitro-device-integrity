@@ -38,7 +38,7 @@ yarn prepare
 | --- | --- | --- |
 | `yarn lint` | oxlint | workspace 의존성 |
 | `yarn typecheck` | TypeScript | workspace 의존성 |
-| `yarn test` | Android 런타임 의존성, Expo plugin 멱등성, 데모 SHA-256 벡터, 오래된 키 결과 | workspace 의존성 |
+| `yarn test` | 네이티브 오류 코드, Android 런타임 의존성, Expo plugin 멱등성, 데모 SHA-256 벡터, 오래된 키 결과 | workspace 의존성 |
 | `yarn test:android` | provider 갱신 경쟁, 재시도 한도, 잘못된 프로젝트 번호 | JDK 17과 데모의 Android SDK 설정 |
 | `yarn test:ios` | Base64 디코딩과 32바이트 해시 검증 | macOS와 Foundation이 있는 Xcode `swiftc` |
 | `yarn test:security` | 패치한 간접 의존성([`.yarn/patches`](.yarn/patches/README.md)) | workspace 의존성 |

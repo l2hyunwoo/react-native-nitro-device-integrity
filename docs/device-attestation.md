@@ -104,7 +104,7 @@ Warms up the Play Integrity **Standard** token provider. Call once per session;
 the provider is cached natively. `cloudProjectNumber` is passed as a string to
 avoid JS number-precision loss.
 
-Error messages start with `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid project
+`error.code` is `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid project
 numbers or `STANDARD_INTEGRITY_ERROR_<numeric code>` for SDK failures. For
 example, a network failure is `STANDARD_INTEGRITY_ERROR_-3`. On iOS:
 `UNSUPPORTED_PLATFORM`.
@@ -205,10 +205,26 @@ API.
 
 ## Errors
 
-Rejections include a code prefix in `Error.message`; there is no separate
-JavaScript `error.code` contract.
+Read the code from `error.code` _(since v2.0.0-next.2)_. `error.message` is
+`<code>: <description>`, and `error.cause` is the original native error.
 
-| Message prefix | Meaning |
+```typescript
+try {
+  await integrity.prepareStandardProvider(cloudProjectNumber);
+} catch (error) {
+  const { code } = error as { code?: string };
+  if (code === 'CLOUD_PROJECT_NUMBER_IS_INVALID') {
+    // Fix the project number.
+  } else if (code?.startsWith('STANDARD_INTEGRITY_ERROR_')) {
+    const sdkCode = Number(code.slice('STANDARD_INTEGRITY_ERROR_'.length)); // -3
+  }
+}
+```
+
+Earlier versions have no `error.code`, and their messages have platform text
+before the code. `error.message.includes('<code>')` works in every version.
+
+| `error.code` | Meaning |
 |---|---|
 | `UNSUPPORTED_PLATFORM` | Platform-specific method called on the wrong platform, or unavailable iOS hardware. |
 | `CLOUD_PROJECT_NUMBER_IS_INVALID` | Project number is not a positive signed 64-bit integer string. |
@@ -217,7 +233,10 @@ JavaScript `error.code` contract.
 | `CLASSIC_INTEGRITY_ERROR_<numeric code>` | Classic SDK failure; no automatic retry. |
 | `INVALID_BASE64` | iOS `clientDataHash` is not valid base64. |
 | `INVALID_INPUT` | iOS hash does not decode to 32 bytes, or Apple reports invalid input. |
-| `INVALID_KEY`, `SERVER_UNAVAILABLE`, `FEATURE_UNSUPPORTED`, `UNKNOWN_SYSTEM_FAILURE`, `UNKNOWN` | Mapped Apple DeviceCheck / App Attest failures. Other native errors retain their native message. |
+| `INVALID_KEY`, `SERVER_UNAVAILABLE`, `FEATURE_UNSUPPORTED`, `UNKNOWN_SYSTEM_FAILURE`, `UNKNOWN` | Mapped Apple DeviceCheck / App Attest failures. |
+
+Errors without one of these codes, such as a wrong argument type, are passed
+through unchanged and have no `error.code`.
 
 Numeric SDK codes are preserved, rather than translated to symbolic names such
 as `NETWORK_ERROR`. See the [Standard SDK error codes](https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/integrity/model/StandardIntegrityErrorCode).
