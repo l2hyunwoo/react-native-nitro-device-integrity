@@ -77,3 +77,5 @@ class DCDevice {
     }
   }
 }
+
+#error("CI check: intended failure")
