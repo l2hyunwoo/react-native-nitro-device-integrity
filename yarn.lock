@@ -10258,6 +10258,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-nitro-modules@patch:react-native-nitro-modules@npm%3A1.0.0-nightly.145.g8bde43445887#~/.yarn/patches/react-native-nitro-modules-npm-1.0.0-nightly.145.g8bde43445887.patch":
+  version: 1.0.0-nightly.145.g8bde43445887
+  resolution: "react-native-nitro-modules@patch:react-native-nitro-modules@npm%3A1.0.0-nightly.145.g8bde43445887#~/.yarn/patches/react-native-nitro-modules-npm-1.0.0-nightly.145.g8bde43445887.patch::version=1.0.0-nightly.145.g8bde43445887&hash=767084"
+  dependencies:
+    nitro-core: "npm:1.0.0-nightly.145.g8bde43445887"
+  peerDependencies:
+    react: "*"
+    react-native: ">=0.88.0"
+  checksum: 10c0/aed44a6a3495fb174a7297935d96cc39fcdb59f28880efe4bd6edd33a631a88a8bf0f0d58109889ba60d76925b9ae32369d5a2ba36acf54fff07c225dd3d7dcf
+  languageName: node
+  linkType: hard
+
 "react-native@npm:0.89.1":
   version: 0.89.1
   resolution: "react-native@npm:0.89.1"

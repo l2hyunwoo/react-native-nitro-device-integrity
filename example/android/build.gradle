@@ -19,22 +19,3 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
-
-// Remove this block when a react-native-nitro-modules release sets these flags itself.
-subprojects { subproject ->
-    if (subproject.name == "react-native-nitro-modules") {
-        subproject.plugins.withId("com.android.library") {
-            subproject.android.defaultConfig.externalNativeBuild.cmake.cppFlags(
-                "-DRN_SERIALIZABLE_STATE",
-                "-DFOLLY_NO_CONFIG=1",
-                "-DFOLLY_HAVE_CLOCK_GETTIME=1",
-                "-DFOLLY_USE_LIBCPP=1",
-                "-DFOLLY_CFG_NO_COROUTINES=1",
-                "-DFOLLY_MOBILE=1",
-                "-DFOLLY_HAVE_RECVMMSG=1",
-                "-DFOLLY_HAVE_PTHREAD=1",
-                "-DFOLLY_HAVE_XSI_STRERROR_R=1"
-            )
-        }
-    }
-}
