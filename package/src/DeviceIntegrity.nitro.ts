@@ -92,8 +92,8 @@ export interface DeviceIntegrity
    * @param cloudProjectNumber Your Google Cloud project number, passed as a
    *   string to avoid JS number precision loss. Parsed to a Long natively.
    * @platform android (rejects on iOS with an unsupported-platform error)
-   * @throws Error messages start with `CLOUD_PROJECT_NUMBER_IS_INVALID` for
-   *   invalid input or `STANDARD_INTEGRITY_ERROR_<numeric code>` for SDK errors.
+   * @throws `error.code` is `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid
+   *   input or `STANDARD_INTEGRITY_ERROR_<numeric code>` for SDK errors.
    */
   prepareStandardProvider(cloudProjectNumber: string): Promise<void>;
 
@@ -121,8 +121,8 @@ export interface DeviceIntegrity
    *   16–500 bytes. Must not contain PII.
    * @param cloudProjectNumber Google Cloud project number as a string.
    * @returns An opaque, encrypted token string (forward to your server).
-   * @throws Error messages start with `CLOUD_PROJECT_NUMBER_IS_INVALID` for
-   *   invalid project numbers or `CLASSIC_INTEGRITY_ERROR_<numeric code>` for SDK errors.
+   * @throws `error.code` is `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid
+   *   project numbers or `CLASSIC_INTEGRITY_ERROR_<numeric code>` for SDK errors.
    * @platform android (rejects on iOS)
    */
   requestClassicIntegrityToken(
@@ -154,7 +154,7 @@ export interface DeviceIntegrity
    * @param clientDataHash base64 of the SHA-256 of your server challenge
    *   (plus any client data). The library does NOT hash — you provide the
    *   already-hashed value, which must decode to exactly 32 bytes.
-   * @throws `INVALID_BASE64` for malformed base64, `INVALID_INPUT` for a
+   * @throws `error.code` is `INVALID_BASE64` for malformed base64, `INVALID_INPUT` for a
    *   decoded length other than 32 bytes. Validated before iOS availability.
    * @returns base64 of the opaque CBOR attestation object (validate server-side).
    * @platform ios 14.0+ (rejects on Android)
@@ -168,7 +168,7 @@ export interface DeviceIntegrity
    * @param keyId The attested keyId.
    * @param clientDataHash base64 SHA-256 of `(challenge + request payload)`,
    *   decoding to exactly 32 bytes.
-   * @throws `INVALID_BASE64` for malformed base64, `INVALID_INPUT` for a
+   * @throws `error.code` is `INVALID_BASE64` for malformed base64, `INVALID_INPUT` for a
    *   decoded length other than 32 bytes. Validated before iOS availability.
    * @returns base64 of the opaque CBOR assertion object (validate server-side;
    *   the server checks the monotonic counter to detect replays).

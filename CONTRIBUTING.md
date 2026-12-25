@@ -38,7 +38,7 @@ To run the demo, install the iOS pods with `yarn pod`, then run `yarn example io
 | --- | --- | --- |
 | `yarn lint` | oxlint | Workspace dependencies |
 | `yarn typecheck` | TypeScript | Workspace dependencies |
-| `yarn test` | Android runtime dependency, Expo plugin idempotence, demo SHA-256 vectors and stale key results | Workspace dependencies |
+| `yarn test` | Android runtime dependency, native error codes, Expo plugin idempotence, demo SHA-256 vectors and stale key results | Workspace dependencies |
 | `yarn test:android` | Provider refresh races, retry limits, invalid project numbers | JDK 17 and the demo's Android SDK setup |
 | `yarn test:ios` | Base64 decoding and 32-byte hash validation | macOS and Xcode's `swiftc` with Foundation |
 | `yarn test:security` | Patched transitive dependencies (see [`.yarn/patches`](.yarn/patches/README.md)) | Workspace dependencies |

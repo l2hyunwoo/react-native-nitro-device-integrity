@@ -51,7 +51,7 @@ console.log(integrity.isSupported);
 
 앱에서 요청 해시를 계산하고 결과를 백엔드로 보내세요. App Attest의 `clientDataHash`는 32바이트 SHA-256 해시를 base64로 인코딩한 값이어야 합니다. assertion의 client data에는 서버가 새로 발급한 challenge와 요청 payload를 포함하세요. `keyId`는 앱에서 저장해야 하며 라이브러리가 대신 보관하지 않습니다.
 
-네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `Error.message`의 접두사로 전달됩니다. 전체 예제, 입력 조건, 오류 접두사, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
+네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `error.code`로 읽습니다. `error.message`도 같은 코드로 시작합니다. 전체 예제, 입력 조건, 오류 코드, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
 
 ## 제한 사항
 
