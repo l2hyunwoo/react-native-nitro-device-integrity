@@ -113,7 +113,7 @@ console.log(integrity.isSupported);
 
 Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
 
-Native failures reject the returned promise. Error identifiers are prefixes in `Error.message`. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) (written for 1.x; the API is the same) for complete examples, input requirements, error prefixes, and server verification guidance.
+Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) (written for 1.x; the API is the same) for complete examples, input requirements, error codes, and server verification guidance.
 
 ## Limitations
 
