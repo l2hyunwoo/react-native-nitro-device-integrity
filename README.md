@@ -21,6 +21,13 @@ yarn add react-native-nitro-device-integrity react-native-nitro-modules
 cd ios && pod install
 ```
 
+**iOS needs CocoaPods.** Swift Package Manager (SPM) is not supported, because `react-native-nitro-modules` 0.x has no `Package.swift`. New React Native 0.89 apps use SPM by default. Create the app with `--skip-spm`, or switch an existing app to CocoaPods:
+
+```sh
+npx react-native spm deinit
+cd ios && pod install
+```
+
 Rebuild your native app after installation. The package targets iOS 14.0+ and Android API 24+; React Native and Nitro dependencies can require newer versions. There is no web entry point.
 
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
