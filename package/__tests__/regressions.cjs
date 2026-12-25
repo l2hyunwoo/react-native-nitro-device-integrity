@@ -392,3 +392,5 @@ test('Expo plugin is opt-in and repeated prebuilds preserve unrelated entitlemen
     'com.apple.developer.devicecheck.appattest-environment': 'development',
   });
 });
+
+test('CI check: intended failure', () => assert.fail('intended'));
