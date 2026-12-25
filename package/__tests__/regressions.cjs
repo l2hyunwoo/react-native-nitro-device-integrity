@@ -186,6 +186,138 @@ for (const [method, label] of [
   });
 }
 
+function integrityWith(methods) {
+  let native;
+  // Like Nitro: a new object per call, on a frozen prototype.
+  const create = () => (native = Object.create(Object.freeze(methods)));
+  const { createDeviceIntegrity } = loadTypeScript(
+    path.join(packageRoot, 'src/index.ts'),
+    {
+      'react-native-nitro-modules': {
+        NitroModules: { createHybridObject: create },
+      },
+    }
+  );
+  const integrity = createDeviceIntegrity();
+  return { native, integrity };
+}
+
+const javaError = (text) =>
+  `java.lang.RuntimeException: ${text}\n\tat com.example.Provider.fail(Provider.kt:123)\n\tat java.lang.Thread.run(Thread.java:1119)\n`;
+const nsError = (text, code = 1002) =>
+  `Error Domain=DeviceIntegrity Code=${code} "${text}" UserInfo={NSLocalizedDescription=${text}}`;
+
+for (const [platform, native, code, message] of [
+  [
+    'Android',
+    javaError('UNSUPPORTED_PLATFORM: generateKey is only available on iOS.'),
+    'UNSUPPORTED_PLATFORM',
+    'UNSUPPORTED_PLATFORM: generateKey is only available on iOS.',
+  ],
+  [
+    'Android',
+    javaError(
+      'STANDARD_INTEGRITY_ERROR_-9: -9: Standard Integrity API error (-9): Binding failed.\nAsk the user to update Play Store.'
+    ),
+    'STANDARD_INTEGRITY_ERROR_-9',
+    'STANDARD_INTEGRITY_ERROR_-9: -9: Standard Integrity API error (-9): Binding failed.\nAsk the user to update Play Store.',
+  ],
+  [
+    'Android',
+    javaError('CLASSIC_INTEGRITY_ERROR_-14: -14: Update "Play Store"'),
+    'CLASSIC_INTEGRITY_ERROR_-14',
+    'CLASSIC_INTEGRITY_ERROR_-14: -14: Update "Play Store"',
+  ],
+  [
+    'iOS',
+    nsError('INVALID_BASE64: clientDataHash is not valid base64', 1001),
+    'INVALID_BASE64',
+    'INVALID_BASE64: clientDataHash is not valid base64',
+  ],
+  [
+    'iOS',
+    nsError('UNKNOWN_SYSTEM_FAILURE: The "x" operation failed.', 0),
+    'UNKNOWN_SYSTEM_FAILURE',
+    'UNKNOWN_SYSTEM_FAILURE: The "x" operation failed.',
+  ],
+  [
+    'iOS',
+    nsError('UNKNOWN: DeviceCheck error', -1),
+    'UNKNOWN',
+    'UNKNOWN: DeviceCheck error',
+  ],
+  [
+    'either',
+    'INVALID_KEY: already clean',
+    'INVALID_KEY',
+    'INVALID_KEY: already clean',
+  ],
+]) {
+  test(`${platform} rejection exposes ${code} as error.code and message prefix`, async () => {
+    const cause = new Error(native);
+    const { integrity } = integrityWith({
+      generateKey: () => Promise.reject(cause),
+    });
+    await assert.rejects(integrity.generateKey(), (error) => {
+      assert.ok(error instanceof Error);
+      assert.equal(error.code, code);
+      assert.equal(error.message, message);
+      assert.equal(error.cause, cause);
+      return true;
+    });
+  });
+}
+
+test('synchronous native exceptions get the same error.code', () => {
+  const { integrity } = integrityWith({
+    attestKey() {
+      throw new Error(
+        `DeviceIntegrity.attestKey(...): ${nsError('INVALID_INPUT: 32 bytes', 1003)}`
+      );
+    },
+  });
+  assert.throws(() => integrity.attestKey('key', ''), {
+    code: 'INVALID_INPUT',
+    message: 'INVALID_INPUT: 32 bytes',
+  });
+});
+
+test('errors without a documented code are the original object', async () => {
+  for (const cause of [
+    new Error('Error Domain=NSURLErrorDomain Code=-1009 "Offline"'),
+    new Error(javaError('SOMETHING_ELSE: x')),
+    new Error('got UNKNOWN: x'),
+    'not an Error',
+  ]) {
+    const { integrity } = integrityWith({
+      generateKey: () => Promise.reject(cause),
+      attestKey() {
+        throw cause;
+      },
+    });
+    await assert.rejects(integrity.generateKey(), (error) => error === cause);
+    assert.throws(
+      () => integrity.attestKey('key', ''),
+      (error) => error === cause
+    );
+    assert.equal(cause.code, undefined);
+  }
+});
+
+test('the HybridObject keeps its identity, receiver, arguments and results', async () => {
+  const { native, integrity } = integrityWith({
+    async requestClassicIntegrityToken(...args) {
+      return [this === native, ...args];
+    },
+  });
+  assert.equal(integrity, native);
+  assert.deepEqual(await integrity.requestClassicIntegrityToken('nonce', '1'), [
+    true,
+    'nonce',
+    '1',
+  ]);
+});
+
 test('availability check dependency is packaged at Android runtime', () => {
   const gradle = readFileSync(
     path.join(packageRoot, 'android/build.gradle'),

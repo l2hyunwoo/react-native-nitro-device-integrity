@@ -15,9 +15,14 @@ import type {
   DeviceIntegrity,
   IntegrityProviderType,
 } from './DeviceIntegrity.nitro';
+import { withErrorCodes } from './errors';
 
 /**
  * Create the DeviceIntegrity HybridObject instance.
+ *
+ * Library errors carry the documented code in `error.code`, and `error.message`
+ * starts with the same code. `error.cause` is the original native error. Errors
+ * without a documented code are passed through unchanged.
  *
  * @example
  * ```typescript
@@ -31,7 +36,9 @@ import type {
  * ```
  */
 export function createDeviceIntegrity(): DeviceIntegrity {
-  return NitroModules.createHybridObject<DeviceIntegrity>('DeviceIntegrity');
+  return withErrorCodes(
+    NitroModules.createHybridObject<DeviceIntegrity>('DeviceIntegrity')
+  );
 }
 
 /**
