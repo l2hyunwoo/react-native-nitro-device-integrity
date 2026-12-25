@@ -1,5 +1,11 @@
 # react-native-nitro-device-integrity
 
+## 0.2.0
+
+### Minor Changes
+
+- f3c548a: Add `error.code` to library errors on iOS and Android. `error.message` now starts with the same code, as documented, and `error.cause` holds the original native error. Errors without a documented code are unchanged.
+
 ## 0.1.3
 
 ### Patch Changes
