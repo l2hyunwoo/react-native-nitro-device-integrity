@@ -17,6 +17,49 @@ env:
   BUN_VERSION: 1.4.4
 
 jobs:
+  # Pull requests skip the iOS job when no changed path can affect it. Pushes always run it.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ github.event_name != 'pull_request' || steps.filter.outputs.ios == 'true' }}
+    steps:
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The list holds only paths that cannot affect the iOS job, so an unknown path runs it.
+      # iOS tooling parses the Android projects too, but the Android jobs run the same steps.
+      - name: Check for iOS changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          # HEAD is the merge commit, so its first parent is the base branch.
+          git diff --name-only --no-renames -z HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          ios=false
+          [ -s "$RUNNER_TEMP/changed" ] || ios=true
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              *.md | LICENSE | docs/* | .changeset/* | .oxlintrc.json) ;;
+              packages/core/android/* | packages/react-native/android/* | packages/nitro-ui/android/*) ;;
+              example/android/* | example-nitro-ui/android/*) ;;
+              packages/react-native/__tests__/regressions.cjs | example/src/__tests__/*) ;;
+              scripts/check-boundaries.sh | scripts/compare-public-api.mjs | scripts/materialize.mjs) ;;
+              scripts/security-regressions.cjs | scripts/smoke.sh | scripts/sync-nitro-ui-version.mjs) ;;
+              .github/workflows/publish-next.yml) ;;
+              *)
+                ios=true
+                printf 'Affects iOS: %q\n' "$path"
+                ;;
+            esac
+          done < "$RUNNER_TEMP/changed"
+          echo "ios=$ios" | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint and test
     runs-on: ubuntu-26.04
@@ -126,10 +169,13 @@ jobs:
             if (files.some((f) => f.startsWith("android/src/test/") || f.includes("__tests__"))) throw new Error("tests are packed");
           '
 
+  # Both hosts share one macOS runner. The NitroUI steps run even if a React Native step fails.
   build-ios:
     name: Build iOS
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -169,6 +215,28 @@ jobs:
           xcodebuild -project NitroDeviceIntegrityDemo.xcodeproj -scheme NitroDeviceIntegrityDemo \
             -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/ci -quiet CODE_SIGNING_ALLOWED=NO build
+
+      - name: Setup Bun
+        if: ${{ !cancelled() }}
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # The example copies the package through `file:`, so generate its nitrogen code first.
+      - name: Install the NitroUI package
+        if: ${{ !cancelled() }}
+        working-directory: packages/nitro-ui
+        run: bun install --frozen-lockfile && bun run specs
+
+      - name: Install the NitroUI example
+        if: ${{ !cancelled() }}
+        working-directory: example-nitro-ui
+        run: bun install --frozen-lockfile
+
+      - name: Build the NitroUI example
+        if: ${{ !cancelled() }}
+        working-directory: example-nitro-ui
+        run: bun run nitro-ui ios --build-only
 
   build-android:
     name: Build Android
@@ -213,17 +281,9 @@ jobs:
         working-directory: example/android
         run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
 
-  build-nitro-ui:
-    name: Build NitroUI (${{ matrix.platform }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: android
-            runner: ubuntu-26.04
-          - platform: ios
-            runner: xcode-27
-    runs-on: ${{ matrix.runner }}
+  build-nitro-ui-android:
+    name: Build NitroUI (android)
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -235,14 +295,12 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
 
       - name: Setup Java
-        if: matrix.platform == 'android'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Cache Gradle
-        if: matrix.platform == 'android'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
@@ -262,15 +320,24 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Type check the NitroUI example
-        if: matrix.platform == 'android'
         working-directory: example-nitro-ui
         run: bun run typecheck
 
       - name: Build the NitroUI example
         working-directory: example-nitro-ui
+        run: bun run nitro-ui android --build-only --abi x86_64
+
+  # One result for the whole workflow. Skipped jobs pass; failed and cancelled jobs do not.
+  ci-gate:
+    name: CI gate
+    needs: [changes, lint, public-api, package, build-ios, build-android, build-nitro-ui-android]
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check job results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          if [[ "${{ matrix.platform }}" == android ]]; then
-            bun run nitro-ui android --build-only --abi x86_64
-          else
-            bun run nitro-ui ios --build-only
-          fi
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
