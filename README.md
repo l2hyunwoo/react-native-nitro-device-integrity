@@ -27,9 +27,17 @@ Both packages are built from the same sources and have the same TypeScript API a
 | `react-native` | `1.0.0-nightly.145.g8bde43445887`       | React Native `>=0.88.0`  | 16.0+ | API 24+ |
 | `nitro-ui`     | `1.0.0-alpha.nightly.137.gd4793c40b8b8` | NitroUI `>=0.8.0 <0.9.0` | 16.0+ | API 24+ |
 
-The two packages use different Nitro versions because each NitroUI release pins one. Tested with React Native 0.89.1 and NitroUI 0.8.0.
+The two packages use different Nitro versions because each NitroUI release pins one.
 
 Nitro v1 is an alpha. Use the exact Nitro version from the table.
+
+### Tested versions
+
+| Package        | Host                | iOS                                  | Android                                                   |
+| -------------- | ------------------- | ------------------------------------ | --------------------------------------------------------- |
+| `react-native` | React Native 0.89.1 | SPM: works. CocoaPods: not supported | Works with [one extra step](#react-native-089-on-android) |
+| `react-native` | React Native 0.88.2 | SPM: works. CocoaPods: not supported | Works                                                     |
+| `nitro-ui`     | NitroUI 0.8.0       | Works                                | Works                                                     |
 
 ## Installation: React Native
 
@@ -43,6 +51,33 @@ yarn add @nitro-device-integrity/react-native@next \
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
 - **iOS accounts:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
 - **Expo:** the React Native package includes the config plugin (`app.plugin.js`) from 1.x. See the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin). It has not been tested with 2.x.
+
+### React Native 0.89 on Android
+
+This temporary step is only for 2.x prereleases on Android with React Native 0.89. The current Nitro v1 nightlies do not set the C++ flags that React Native 0.89 needs, so `react-native-nitro-modules` fails to build with `'folly/folly-config.h' file not found`. Add this to the end of your app's `android/build.gradle`:
+
+```groovy
+// Remove this block when a react-native-nitro-modules release sets these flags itself.
+subprojects { subproject ->
+    if (subproject.name == "react-native-nitro-modules") {
+        subproject.plugins.withId("com.android.library") {
+            subproject.android.defaultConfig.externalNativeBuild.cmake.cppFlags(
+                "-DRN_SERIALIZABLE_STATE",
+                "-DFOLLY_NO_CONFIG=1",
+                "-DFOLLY_HAVE_CLOCK_GETTIME=1",
+                "-DFOLLY_USE_LIBCPP=1",
+                "-DFOLLY_CFG_NO_COROUTINES=1",
+                "-DFOLLY_MOBILE=1",
+                "-DFOLLY_HAVE_RECVMMSG=1",
+                "-DFOLLY_HAVE_PTHREAD=1",
+                "-DFOLLY_HAVE_XSI_STRERROR_R=1"
+            )
+        }
+    }
+}
+```
+
+To avoid this step, use React Native 0.88 (tested with 0.88.2). iOS and 1.x do not need it. Expo apps generate `android/build.gradle`, and this step has not been tested with Expo.
 
 ## Installation: NitroUI
 
