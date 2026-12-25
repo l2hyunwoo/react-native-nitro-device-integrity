@@ -22,9 +22,12 @@
 
 ## 버전
 
-| 2.x            | Nitro(`nitro-core`, `react-native-nitro-modules`, `nitrogen`) | NitroUI          | React Native | iOS       | Android     |
-| -------------- | ------------------------------------------------------------- | ---------------- | ------------ | --------- | ----------- |
-| `2.0.0-next.*` | `1.0.0-alpha.nightly.137.gd4793c40b8b8`(정확한 버전)          | `>=0.3.0 <0.4.0` | `>=0.88.0`   | 16.0 이상 | API 24 이상 |
+| 패키지(2.x)    | Nitro(정확한 버전)                      | 호스트                   | iOS       | Android     |
+| -------------- | --------------------------------------- | ------------------------ | --------- | ----------- |
+| `react-native` | `1.0.0-nightly.145.g8bde43445887`       | React Native `>=0.88.0`  | 16.0 이상 | API 24 이상 |
+| `nitro-ui`     | `1.0.0-alpha.nightly.137.gd4793c40b8b8` | NitroUI `>=0.8.0 <0.9.0` | 16.0 이상 | API 24 이상 |
+
+NitroUI 릴리스마다 Nitro 버전을 하나로 고정하므로 두 패키지의 Nitro 버전이 다릅니다. React Native 0.89.1과 NitroUI 0.8.0에서 확인했습니다.
 
 Nitro v1은 알파 버전입니다. 표의 Nitro 버전을 그대로 사용하세요.
 
@@ -32,11 +35,11 @@ Nitro v1은 알파 버전입니다. 표의 Nitro 버전을 그대로 사용하�
 
 ```sh
 yarn add @nitro-device-integrity/react-native@next \
-  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
-  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+  nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-- **iOS:** Nitro v1은 CocoaPods가 아니라 Swift Package Manager로 빌드합니다. 앱의 iOS 배포 대상을 16.0 이상으로 설정하고 `npx react-native spm add --deintegrate`를 한 번 실행하세요. React Native CLI 20이 iOS 프로젝트를 찾을 수 있도록 내용이 없는 `ios/Podfile`은 남겨 두세요. 앱의 모든 네이티브 의존성에 `Package.swift`가 있어야 합니다.
+- **iOS:** Nitro v1은 CocoaPods가 아니라 Swift Package Manager로 빌드합니다. 먼저 앱의 iOS 배포 대상을 16.0 이상으로 설정하세요. 앱이 CocoaPods를 쓰면 `npx react-native spm add --deintegrate`를 한 번 실행하고, 이미 SPM을 쓰면 `npx react-native spm update`를 실행하세요. React Native CLI 20은 `ios/Podfile`로 iOS 프로젝트를 찾으므로 비어 있더라도 파일을 남겨 두세요. CLI 21에는 필요 없습니다. 앱의 모든 네이티브 의존성에 `Package.swift`가 있어야 합니다.
 - **Android:** Google Play Services와 Play Integrity를 설정한 Google Cloud 프로젝트가 필요합니다. Play Console에서 프로젝트를 연결하고 프로젝트 번호를 사용하세요.
 - **iOS 계정:** 앱 서명과 App Attest 기능을 설정하세요. DeviceCheck 서버 조회에는 Apple Developer 계정의 DeviceCheck 키가 필요합니다.
 - **Expo:** React Native 패키지에는 1.x의 config plugin(`app.plugin.js`)이 들어 있습니다. [Expo 설정 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요. 2.x에서는 아직 검증하지 않았습니다.

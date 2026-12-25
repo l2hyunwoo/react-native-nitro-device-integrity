@@ -22,9 +22,12 @@ Both packages are built from the same sources and have the same TypeScript API a
 
 ## Versions
 
-| 2.x            | Nitro (`nitro-core`, `react-native-nitro-modules`, `nitrogen`) | NitroUI          | React Native | iOS   | Android |
-| -------------- | -------------------------------------------------------------- | ---------------- | ------------ | ----- | ------- |
-| `2.0.0-next.*` | `1.0.0-alpha.nightly.137.gd4793c40b8b8` (exact)                | `>=0.3.0 <0.4.0` | `>=0.88.0`   | 16.0+ | API 24+ |
+| Package (2.x)  | Nitro (exact version)                   | Host                     | iOS   | Android |
+| -------------- | --------------------------------------- | ------------------------ | ----- | ------- |
+| `react-native` | `1.0.0-nightly.145.g8bde43445887`       | React Native `>=0.88.0`  | 16.0+ | API 24+ |
+| `nitro-ui`     | `1.0.0-alpha.nightly.137.gd4793c40b8b8` | NitroUI `>=0.8.0 <0.9.0` | 16.0+ | API 24+ |
+
+The two packages use different Nitro versions because each NitroUI release pins one. Tested with React Native 0.89.1 and NitroUI 0.8.0.
 
 Nitro v1 is an alpha. Use the exact Nitro version from the table.
 
@@ -32,11 +35,11 @@ Nitro v1 is an alpha. Use the exact Nitro version from the table.
 
 ```sh
 yarn add @nitro-device-integrity/react-native@next \
-  react-native-nitro-modules@1.0.0-alpha.nightly.137.gd4793c40b8b8 \
-  nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8
+  react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+  nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
 
-- **iOS:** Nitro v1 builds through Swift Package Manager, not CocoaPods. Set the app's iOS deployment target to 16.0 or later, then run `npx react-native spm add --deintegrate` once. Keep an empty `ios/Podfile`: React Native CLI 20 uses it to find the iOS project. Every native dependency of the app needs a `Package.swift`.
+- **iOS:** Nitro v1 builds through Swift Package Manager, not CocoaPods. First set the app's iOS deployment target to 16.0 or later. If the app uses CocoaPods, then run `npx react-native spm add --deintegrate` once. If it already uses SPM, run `npx react-native spm update`. React Native CLI 20 finds the iOS project through `ios/Podfile`, so keep that file, even if it is empty. CLI 21 does not need it. Every native dependency of the app needs a `Package.swift`.
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
 - **iOS accounts:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
 - **Expo:** the React Native package includes the config plugin (`app.plugin.js`) from 1.x. See the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin). It has not been tested with 2.x.
