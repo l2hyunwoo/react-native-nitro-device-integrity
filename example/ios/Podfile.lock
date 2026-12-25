@@ -14,7 +14,7 @@ PODS:
   - hermes-engine (260318099.0.9):
     - hermes-engine/Pre-built (= 260318099.0.9)
   - hermes-engine/Pre-built (260318099.0.9)
-  - NitroDeviceIntegrity (0.1.3):
+  - NitroDeviceIntegrity (0.2.0):
     - NitroModules
   - NitroModules (0.37.2):
     - hermes-engine
@@ -2302,7 +2302,7 @@ SPEC CHECKSUMS:
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   hermes-engine: 319297c29f3f1ae72ab9c015de2a23b212be4cc2
-  NitroDeviceIntegrity: 25f40aaf8f59b2a2512ffa4b063d548d8ef7627a
+  NitroDeviceIntegrity: 767f4546913e474b3b54bc3bf1e686bcb3442dbe
   NitroModules: baceb5811e5a0b53279cd4ea51efe56389b341a3
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: 962d9c091b971b897a2fce6952a0f2402ee2f7ec
