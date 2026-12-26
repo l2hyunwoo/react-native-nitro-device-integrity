@@ -54,6 +54,7 @@
     "example"
   ],
   "resolutions": {
+    "zod@npm:^3.25.67": "^4.6.7",
     "ip-address": "10.7.3",
     "glob@^10.4.1": "14.0.9",
     "glob@^13.0.0": "14.0.9",
@@ -67,7 +68,9 @@
     "argparse@npm:^1.0.7": "2.0.1",
     "http-cache-semantics@npm:^4.1.1": "patch:http-cache-semantics@npm%3A4.3.0#~/.yarn/patches/http-cache-semantics-npm-4.3.0-ee45f76976.patch",
     "http-cache-semantics@npm:4.3.0": "patch:http-cache-semantics@npm%3A4.3.0#~/.yarn/patches/http-cache-semantics-npm-4.3.0-ee45f76976.patch",
-    "react-native-nitro-modules@npm:1.0.0-nightly.145.g8bde43445887": "patch:react-native-nitro-modules@npm%3A1.0.0-nightly.145.g8bde43445887#~/.yarn/patches/react-native-nitro-modules-npm-1.0.0-nightly.145.g8bde43445887.patch"
+    "react-native-nitro-modules@npm:1.0.0-nightly.145.g8bde43445887": "patch:react-native-nitro-modules@npm%3A1.0.0-nightly.145.g8bde43445887#~/.yarn/patches/react-native-nitro-modules-npm-1.0.0-nightly.145.g8bde43445887.patch",
+    "@react-native-harness/config@npm:1.6.0": "patch:@react-native-harness/config@npm%3A1.6.0#~/.yarn/patches/@react-native-harness-config-npm-1.6.0-zod4.patch",
+    "@react-native-harness/config@npm:1.7.0": "patch:@react-native-harness/config@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-config-npm-1.7.0-zod4.patch"
   },
   "dependenciesMeta": {
     "@evilmartians/lefthook": {
