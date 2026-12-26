@@ -6,16 +6,12 @@ buildscript {
   repositories {
     google()
     mavenCentral()
-    maven {
-      url "https://plugins.gradle.org/m2/"
-    }
   }
 
   dependencies {
     classpath "com.android.tools.build:gradle:8.13.0"
     // noinspection DifferentKotlinGradleVersion
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
-    classpath "org.jlleitschuh.gradle:ktlint-gradle:14.0.1"
   }
 }
 
@@ -30,7 +26,6 @@ if (project.extensions.findByName("kotlin") == null) {
   apply plugin: "kotlin-android"
 }
 apply from: '../nitrogen/generated/android/nitrodeviceintegrity+autolinking.gradle'
-apply plugin: "org.jlleitschuh.gradle.ktlint"
 apply plugin: "com.facebook.react"
 
 def getExtOrIntegerDefault(name) {
@@ -143,17 +138,4 @@ dependencies {
 
   testImplementation "junit:junit:4.13.2"
   testImplementation "org.mockito:mockito-core:5.17.0"
-}
-
-ktlint {
-  version = "1.0.1"
-  android = false
-  ignoreFailures = false
-  reporters {
-    reporter "plain"
-    reporter "checkstyle"
-  }
-  filter {
-    exclude { element -> element.file.path.contains("nitrogen/generated") }
-  }
 }
