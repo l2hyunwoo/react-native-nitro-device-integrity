@@ -12,8 +12,8 @@
 #
 # Environment:
 #   SMOKE_METRO_PORT   Metro port for rn (default 8082)
-#   SMOKE_IOS_UDID     simulator UDID (default: first booted iPhone simulator)
-#   SMOKE_ANDROID_AVD  AVD to use (default nitro_release_verify); booted if not running
+#   SMOKE_IOS_UDID     simulator UDID; required for ios
+#   SMOKE_ANDROID_AVD  AVD to use; required for android; booted if not running
 #   SMOKE_LOG_DIR      where logs go (default $TMPDIR/nitro-device-integrity-smoke)
 set -euo pipefail
 
@@ -46,6 +46,11 @@ cleanup() {
 trap cleanup EXIT
 die() { echo "smoke: $*" >&2; exit 1; }
 
+case $platform in
+  ios) [[ -n ${SMOKE_IOS_UDID:-} ]] || die "set SMOKE_IOS_UDID to the UDID of an existing simulator (list: xcrun simctl list devices available)" ;;
+  android) [[ -n ${SMOKE_ANDROID_AVD:-} ]] || die "set SMOKE_ANDROID_AVD to the name of an existing AVD (list: emulator -list-avds)" ;;
+esac
+
 expected=$(node "$root/scripts/compare-public-api.mjs" | node -e '
   const api = JSON.parse(require("fs").readFileSync(0, "utf8"))["."];
   console.log(Object.keys(api.DeviceIntegrity.interface.members).length);')
@@ -61,10 +66,7 @@ if [[ $host == rn ]]; then
 fi
 
 if [[ $platform == ios ]]; then
-  udid=${SMOKE_IOS_UDID:-$(xcrun simctl list devices booted -j | node -e '
-    const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
-    console.log(d.find((x) => x.name.startsWith("iPhone"))?.udid ?? "")')}
-  [[ -n $udid ]] || die "no booted iPhone simulator; boot one or set SMOKE_IOS_UDID"
+  udid=$SMOKE_IOS_UDID
   xcrun simctl boot "$udid" 2>/dev/null || true
   xcrun simctl bootstatus "$udid" -b >/dev/null
   if [[ $host == nitro-ui ]]; then
@@ -102,7 +104,7 @@ if [[ $platform == ios ]]; then
   launch() { xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" >/dev/null; }
   alive() { xcrun simctl spawn "$udid" launchctl list | grep "$bundle_id" >/dev/null; }
 else
-  avd=${SMOKE_ANDROID_AVD:-nitro_release_verify}
+  avd=$SMOKE_ANDROID_AVD
   find_serial() {
     for s in $(adb devices | awk '/^emulator-[0-9]+\tdevice$/ {print $1}'); do
       [[ $(adb -s "$s" emu avd name 2>/dev/null | head -1 | tr -d '\r') == "$avd" ]] && echo "$s" && return

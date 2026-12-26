@@ -71,21 +71,21 @@ thing to see).
 
 Install workspace dependencies and prepare the integrity package as described in [CONTRIBUTING](../CONTRIBUTING.md#tests).
 
-1. Edit [rn-harness.config.mjs](rn-harness.config.mjs) to select an available simulator or connected Android device. The configured iOS runtime must be installed. You can override its version with `INTEGRITY_IOS_VERSION`.
-2. Install a **Debug** demo app on that same device. For iOS, replace `<configured simulator name>` with the name from the config:
+1. Select an existing simulator (`xcrun simctl list devices available`), or a running emulator or connected Android device (`adb devices`).
+2. Install a **Debug** demo app on that same device. For iOS:
 
    ```sh
-   yarn example ios --mode Debug --simulator "<configured simulator name>" --no-packager
+   yarn example ios --mode Debug --simulator "<simulator name>" --no-packager
    ```
 
-   For Android, select the connected device in the config and install the Debug app with `yarn example android --no-packager`.
+   For Android, use `yarn example android --device "<serial>" --no-packager`.
 
-3. From the repository root, run the harness for that platform:
+3. From the repository root, name the device and run the harness for that platform. The harness stops with instructions if you do not name one:
 
    ```sh
-   yarn example test:e2e:ios
-   # Or, with the configured Android device connected:
-   yarn example test:e2e:android
+   SIM_DEVICE="<simulator name>" SIM_OS="<iOS version>" yarn example test:e2e:ios
+   # Or, for Android:
+   ANDROID_SERIAL="<serial>" yarn example test:e2e:android
    ```
 
 The harness starts Metro. A Release app uses bundled JavaScript and cannot load these harness tests. Tests cover availability, invalid hash inputs, and native promise rejections across the JavaScript bridge. Simulator results confirm client behavior; real-device attestation and backend verification need separate checks.
