@@ -23,6 +23,8 @@ if (integrity.providerType === 'appAttest') {
 }
 ```
 
+키는 한 번만 증명할 수 있습니다. 서버가 확인할 때까지 `attestation`을 보관하고, 연결이 끊기면 같은 값을 다시 보내세요. 서버는 이미 등록한 키에 성공으로 답합니다.
+
 앱을 다시 설치하면 키가 사라집니다. 호출이 `new-key` action으로 reject되면 새 키를 한 번 만들어 다시 등록하세요.
 
 ## 요청마다 서명하기 {#sign-each-request}

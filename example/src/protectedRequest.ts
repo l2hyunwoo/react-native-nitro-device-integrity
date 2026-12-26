@@ -15,7 +15,13 @@ type Action = IntegrityAction | 'new-request';
 export type Failure = { ok: false; action: Action; reason?: string };
 export type Reply = { ok: true; result: string } | Failure;
 
-type AttestedKey = { keyId: string; challenge: string; registered: boolean };
+type AttestedKey = {
+  keyId: string;
+  challenge: string;
+  /** Kept until the server has it, because a key can be attested only once. */
+  attestation?: string;
+  registered: boolean;
+};
 
 export interface ProtectedRequestOptions {
   integrity: DeviceIntegrity;
@@ -80,11 +86,13 @@ export function createProtectedRequest({
       }
       if (key.registered) return key;
       const { keyId, challenge } = key;
-      const hash = await sha256Base64(challenge);
-      const attestation = await call(() => integrity.attestKey(keyId, hash));
+      if (key.attestation === undefined) {
+        const hash = await sha256Base64(challenge);
+        key.attestation = await call(() => integrity.attestKey(keyId, hash));
+      }
       const reply = await post<Reply>('/app-attest/keys', {
         keyId,
-        attestation,
+        attestation: key.attestation,
         challenge,
       });
       if (!reply.ok) return reply;

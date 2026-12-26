@@ -19,6 +19,8 @@ if (integrity.providerType === 'appAttest') {
 }
 ```
 
+A key can be attested only once. Keep `attestation` until your server confirms it, and send the same value again if the connection fails. Your server answers a key that it already has with success.
+
 Keys do not survive an app reinstall. When a call rejects with the action `new-key`, generate and attest a new key once.
 
 ## Sign each request

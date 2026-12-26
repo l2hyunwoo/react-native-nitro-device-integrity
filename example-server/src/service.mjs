@@ -37,6 +37,9 @@ export function createService({
             'keyId or attestation is missing'
           );
         }
+        // The app sends the key again when it did not get the first answer.
+        // A real server also checks that the key belongs to the same user.
+        if (appAttest.isRegistered(keyId)) return keyId;
         // A key can be attested only once, so an old challenge needs a new key.
         if (!keyChallenges.consume(challenge)) {
           throw new Rejection(
