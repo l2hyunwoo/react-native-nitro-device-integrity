@@ -76,7 +76,7 @@ function buildAndroid(task, output) {
     'android.injected.signing.store.password': password,
     'android.injected.signing.key.alias': 'upload',
     'android.injected.signing.key.password': password,
-    'android.injected.version.code': options['version-code'],
+    'demoVersionCode': options['version-code'],
   };
   // Environment variables, because other users can see command arguments.
   const env = { ...process.env };
