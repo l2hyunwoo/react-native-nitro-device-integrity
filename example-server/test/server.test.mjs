@@ -203,7 +203,10 @@ test('a request without a proof, or with a broken one, is rejected', async () =>
   );
   for (const [clientData, proof] of [
     ['not json', { type: 'play-standard', token: '{}' }],
-    [['not text'], { type: 'play-standard', token: '{}' }],
+    [
+      [JSON.stringify(service.issueChallenge())],
+      { type: 'play-standard', token: '{}' },
+    ],
     [
       JSON.stringify(service.issueChallenge()),
       { type: 'something-else', token: '{}' },
