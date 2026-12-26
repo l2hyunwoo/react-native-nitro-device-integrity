@@ -80,6 +80,9 @@ jobs:
       - name: Verify security patches
         run: yarn test:security
 
+      - name: Test release scripts
+        run: yarn test:release
+
       - name: Run oxlint
         run: yarn lint
 

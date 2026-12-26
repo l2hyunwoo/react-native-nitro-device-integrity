@@ -73,6 +73,8 @@ yarn changeset
 
 When changes land on `main`, the Publish workflow opens a Version PR. Merging it publishes the new version to npm with provenance and creates the `react-native-nitro-device-integrity@<version>` tag and GitHub release.
 
+On `v2`, the Publish next workflow publishes prereleases with the `next` tag. It then moves `latest` to the new version while `latest` is an older prerelease. For this step, the trusted publisher of each package must have **Allow npm dist-tag**. If npm refuses it, the job prints a warning with the command to run by hand.
+
 ## Pull requests
 
 Keep pull requests focused on one change. Make sure lint, type check and tests pass, and describe how you verified the change.
