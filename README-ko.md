@@ -50,7 +50,7 @@ yarn add @nitro-device-integrity/react-native@next \
 - **iOS:** Nitro v1은 CocoaPods가 아니라 Swift Package Manager로 빌드합니다. 먼저 앱의 iOS 배포 대상을 16.0 이상으로 설정하세요. 앱이 CocoaPods를 쓰면 `npx react-native spm add --deintegrate`를 한 번 실행하고, 이미 SPM을 쓰면 `npx react-native spm update`를 실행하세요. React Native CLI 20은 `ios/Podfile`로 iOS 프로젝트를 찾으므로 비어 있더라도 파일을 남겨 두세요. CLI 21에는 필요 없습니다. 앱의 모든 네이티브 의존성에 `Package.swift`가 있어야 합니다.
 - **Android:** Google Play Services와 Play Integrity를 설정한 Google Cloud 프로젝트가 필요합니다. Play Console에서 프로젝트를 연결하고 프로젝트 번호를 사용하세요.
 - **iOS 계정:** 앱 서명과 App Attest 기능을 설정하세요. DeviceCheck 서버 조회에는 Apple Developer 계정의 DeviceCheck 키가 필요합니다.
-- **Expo:** React Native 패키지에는 1.x의 config plugin(`app.plugin.js`)이 들어 있습니다. [Expo 설정 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요. 2.x에서는 아직 검증하지 않았습니다.
+- **Expo:** React Native 패키지에는 1.x의 config plugin(`app.plugin.js`)이 들어 있습니다. [Expo 설정 안내](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/guide/expo-setup)를 참고하세요. 2.x에서는 아직 검증하지 않았습니다.
 
 ### React Native 0.89 Android
 
@@ -113,7 +113,7 @@ console.log(integrity.isSupported);
 
 앱에서 요청 해시를 계산하고 결과를 백엔드로 보내세요. App Attest의 `clientDataHash`는 32바이트 SHA-256 해시를 base64로 인코딩한 값이어야 합니다. assertion의 client data에는 서버가 새로 발급한 challenge와 요청 payload를 포함하세요. `keyId`는 앱에서 저장해야 하며 라이브러리가 대신 보관하지 않습니다.
 
-네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `error.code`로 읽습니다. `error.message`도 같은 코드로 시작합니다. 전체 예제, 입력 조건, 오류 코드, 서버 검증 안내는 [API 레퍼런스](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)(1.x 기준, API는 같음)를 참고하세요.
+네이티브 호출에 실패하면 반환한 promise가 reject됩니다. 오류 식별자는 `error.code`로 읽습니다. `error.message`도 같은 코드로 시작합니다. 전체 예제, 입력 조건, 오류 코드, 서버 검증 안내는 [API 레퍼런스](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/api/)를 참고하세요.
 
 ## 제한 사항
 
