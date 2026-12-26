@@ -95,7 +95,7 @@ Stay on 0.x if your app uses `react-native-nitro-modules` 0.x or CocoaPods.
 
 ## Coding agents {#coding-agents}
 
-The package contains a [skill](https://agentskills.io) for the installed version: when to use the library, common mistakes, and how to migrate. Agents do not look inside `node_modules`, so link it into your project:
+Versions after 2.0.0-next.3 contain a `check` command and a [skill](https://agentskills.io) for coding agents. The skill matches the installed version: when to use the library, common mistakes, and how to migrate. Agents do not look inside `node_modules`, so link it into your project:
 
 ```sh
 npx skills sync
