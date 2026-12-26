@@ -43,7 +43,7 @@ jobs:
           while IFS= read -r -d '' path; do
             case "$path" in
               *.md | LICENSE | docs/* | .changeset/* | .oxlintrc.json) ;;
-              package/android/* | example/android/*) ;;
+              package/android/* | example/android/* | example-server/*) ;;
               package/__tests__/regressions.cjs | example/src/__tests__/*) ;;
               scripts/compare-public-api.mjs | scripts/security-regressions.cjs | scripts/smoke.sh) ;;
               .github/workflows/publish.yml | .github/workflows/rerun-unacquired-jobs.yml) ;;
@@ -85,6 +85,12 @@ jobs:
 
       - name: Run regression tests
         run: yarn test
+
+      - name: Test the example server
+        working-directory: example-server
+        run: |
+          yarn install --immutable
+          yarn test
 
       - name: Build package
         run: yarn prepare

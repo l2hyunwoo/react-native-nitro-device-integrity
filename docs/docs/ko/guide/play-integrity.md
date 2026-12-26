@@ -32,7 +32,7 @@ await postToYourServer({ token, request });
 
 `base64Sha256`과 `postToYourServer`는 앱에서 구현하는 함수입니다.
 
-지원하지 않는 기기에서처럼 모든 호출은 reject될 수 있습니다. reject를 처리하고, 신뢰할 수 있는 기기로 간주하지 마세요. [오류](/ko/api/errors)를 참고하세요.
+지원하지 않는 기기에서처럼 모든 호출은 reject될 수 있습니다. reject를 처리하고, 신뢰할 수 있는 기기로 간주하지 마세요. 다음에 할 일은 [`error.action`](/ko/api/errors#what-to-do)이 알려 줍니다.
 
 ## 드물고 중요한 작업에는 Classic 사용하기 {#use-classic-for-rare-high-value-actions}
 

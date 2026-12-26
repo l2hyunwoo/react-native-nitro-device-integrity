@@ -73,7 +73,9 @@ function demoView(integrity, hash = async () => 'hash') {
       },
       'react-native-nitro-device-integrity': {
         createDeviceIntegrity: () => integrity,
+        isIntegrityError: () => false,
       },
+      './components/ServerSection': { ServerSection: 'ServerSection' },
       './components/ResultCard': { ResultCard: 'ResultCard' },
       './utils/hash': { sha256Base64: hash },
     }
@@ -301,6 +303,221 @@ test('errors without a documented code are the original object', async () => {
       (error) => error === cause
     );
     assert.equal(cause.code, undefined);
+  }
+});
+
+const RETRY = [5_000, 10_000, 20_000];
+
+async function rejection(method, message) {
+  const { integrity } = integrityWith({
+    [method]: () => Promise.reject(new Error(message)),
+  });
+  return integrity[method]('a', 'b').then(
+    () => assert.fail(`${method} must reject`),
+    (error) => error
+  );
+}
+
+// Every constant of the Play Integrity SDK version in build.gradle, from
+// `javap -constants` on StandardIntegrityErrorCode and IntegrityErrorCode.
+const PLAY_SDK_VERSION = '1.6.0';
+const PLAY_ERRORS = {
+  STANDARD: [
+    [0, 'UNKNOWN', 'unknown'],
+    [-1, 'API_NOT_AVAILABLE', 'unknown'],
+    [-2, 'PLAY_STORE_NOT_FOUND', 'ask-user'],
+    [-3, 'NETWORK_ERROR', 'retry'],
+    [-5, 'APP_NOT_INSTALLED', 'stop'],
+    [-6, 'PLAY_SERVICES_NOT_FOUND', 'ask-user'],
+    [-7, 'APP_UID_MISMATCH', 'stop'],
+    [-8, 'TOO_MANY_REQUESTS', 'retry'],
+    [-9, 'CANNOT_BIND_TO_SERVICE', 'ask-user'],
+    [-12, 'GOOGLE_SERVER_UNAVAILABLE', 'retry'],
+    [-14, 'PLAY_STORE_VERSION_OUTDATED', 'ask-user'],
+    [-15, 'PLAY_SERVICES_VERSION_OUTDATED', 'ask-user'],
+    [-16, 'CLOUD_PROJECT_NUMBER_IS_INVALID', 'fix-integration'],
+    [-17, 'REQUEST_HASH_TOO_LONG', 'fix-integration'],
+    [-18, 'CLIENT_TRANSIENT_ERROR', 'retry'],
+    [-19, 'INTEGRITY_TOKEN_PROVIDER_INVALID', 'prepare-provider'],
+    [-100, 'INTERNAL_ERROR', 'retry'],
+    [-4, 'UNKNOWN', 'unknown'],
+    [-999, 'UNKNOWN', 'unknown'],
+  ],
+  CLASSIC: [
+    [0, 'UNKNOWN', 'unknown'],
+    [-1, 'API_NOT_AVAILABLE', 'unknown'],
+    [-2, 'PLAY_STORE_NOT_FOUND', 'ask-user'],
+    [-3, 'NETWORK_ERROR', 'retry'],
+    [-4, 'PLAY_STORE_ACCOUNT_NOT_FOUND', 'ask-user'],
+    [-5, 'APP_NOT_INSTALLED', 'stop'],
+    [-6, 'PLAY_SERVICES_NOT_FOUND', 'ask-user'],
+    [-7, 'APP_UID_MISMATCH', 'stop'],
+    [-8, 'TOO_MANY_REQUESTS', 'retry'],
+    [-9, 'CANNOT_BIND_TO_SERVICE', 'ask-user'],
+    [-10, 'NONCE_TOO_SHORT', 'fix-integration'],
+    [-11, 'NONCE_TOO_LONG', 'fix-integration'],
+    [-12, 'GOOGLE_SERVER_UNAVAILABLE', 'retry'],
+    [-13, 'NONCE_IS_NOT_BASE64', 'fix-integration'],
+    [-14, 'PLAY_STORE_VERSION_OUTDATED', 'ask-user'],
+    [-15, 'PLAY_SERVICES_VERSION_OUTDATED', 'ask-user'],
+    [-16, 'CLOUD_PROJECT_NUMBER_IS_INVALID', 'fix-integration'],
+    [-17, 'CLIENT_TRANSIENT_ERROR', 'retry'],
+    [-100, 'INTERNAL_ERROR', 'retry'],
+    [-18, 'UNKNOWN', 'unknown'],
+    [-19, 'UNKNOWN', 'unknown'],
+  ],
+};
+
+for (const [api, rows] of Object.entries(PLAY_ERRORS)) {
+  const method =
+    api === 'STANDARD'
+      ? 'requestIntegrityToken'
+      : 'requestClassicIntegrityToken';
+  for (const [number, reason, action] of rows) {
+    const code = `${api}_INTEGRITY_ERROR_${number}`;
+    test(`${code} tells the app to ${action}`, async () => {
+      const error = await rejection(method, javaError(`${code}: ${number}: x`));
+      assert.equal(error.code, code);
+      assert.equal(error.reason, reason);
+      assert.equal(error.action, action);
+      assert.deepEqual(
+        error.retryDelaysMs,
+        action === 'retry' ? RETRY : undefined
+      );
+      assert.ok(error.hint.length > 0);
+    });
+  }
+}
+
+test('the tested Play error codes belong to the SDK version in use', () => {
+  const gradle = readFileSync(
+    path.join(packageRoot, 'android/build.gradle'),
+    'utf8'
+  );
+  assert.equal(
+    /com\.google\.android\.play:integrity:([\d.]+)/.exec(gradle)?.[1],
+    PLAY_SDK_VERSION,
+    'Compare the SDK constants with PLAY_ERRORS, then update PLAY_SDK_VERSION'
+  );
+});
+
+// [method, code, native error number, reason, action]
+for (const [method, code, number, reason, action] of [
+  ['attestKey', 'SERVER_UNAVAILABLE', 4, 'SERVER_UNAVAILABLE', 'retry'],
+  ['attestKey', 'INVALID_KEY', 3, 'INVALID_KEY', 'new-key'],
+  ['attestKey', 'INVALID_INPUT', 2, 'INVALID_INPUT', 'new-key'],
+  [
+    'attestKey',
+    'UNKNOWN_SYSTEM_FAILURE',
+    0,
+    'UNKNOWN_SYSTEM_FAILURE',
+    'new-key',
+  ],
+  ['attestKey', 'UNKNOWN', 9, 'UNKNOWN', 'new-key'],
+  ['attestKey', 'FEATURE_UNSUPPORTED', 1, 'FEATURE_UNSUPPORTED', 'stop'],
+  ['attestKey', 'INVALID_INPUT', 1003, 'INVALID_INPUT', 'fix-integration'],
+  ['attestKey', 'INVALID_BASE64', 1001, 'INVALID_BASE64', 'fix-integration'],
+  ['attestKey', 'UNSUPPORTED_PLATFORM', 1002, 'UNSUPPORTED_PLATFORM', 'stop'],
+  [
+    'generateAssertion',
+    'SERVER_UNAVAILABLE',
+    4,
+    'SERVER_UNAVAILABLE',
+    'unknown',
+  ],
+  ['generateAssertion', 'INVALID_KEY', 3, 'INVALID_KEY', 'new-key'],
+  ['generateAssertion', 'INVALID_INPUT', 2, 'INVALID_INPUT', 'fix-integration'],
+  [
+    'generateAssertion',
+    'INVALID_INPUT',
+    1003,
+    'INVALID_INPUT',
+    'fix-integration',
+  ],
+  [
+    'generateAssertion',
+    'UNKNOWN_SYSTEM_FAILURE',
+    0,
+    'UNKNOWN_SYSTEM_FAILURE',
+    'unknown',
+  ],
+  ['generateAssertion', 'UNKNOWN', 9, 'UNKNOWN', 'unknown'],
+  [
+    'generateAssertion',
+    'FEATURE_UNSUPPORTED',
+    1,
+    'FEATURE_UNSUPPORTED',
+    'stop',
+  ],
+  [
+    'generateAssertion',
+    'INVALID_BASE64',
+    1001,
+    'INVALID_BASE64',
+    'fix-integration',
+  ],
+  ...['generateKey', 'getDeviceCheckToken'].flatMap((name) => [
+    [name, 'SERVER_UNAVAILABLE', 4, 'SERVER_UNAVAILABLE', 'unknown'],
+    [name, 'INVALID_KEY', 3, 'INVALID_KEY', 'unknown'],
+    [name, 'INVALID_INPUT', 2, 'INVALID_INPUT', 'unknown'],
+    [name, 'UNKNOWN_SYSTEM_FAILURE', 0, 'UNKNOWN_SYSTEM_FAILURE', 'unknown'],
+    [name, 'UNKNOWN', 9, 'UNKNOWN', 'unknown'],
+    [name, 'FEATURE_UNSUPPORTED', 1, 'FEATURE_UNSUPPORTED', 'stop'],
+    [name, 'UNSUPPORTED_PLATFORM', 1002, 'UNSUPPORTED_PLATFORM', 'stop'],
+  ]),
+]) {
+  test(`${method} ${code} (${number}) tells the app to ${action}`, async () => {
+    const error = await rejection(method, nsError(`${code}: x`, number));
+    assert.equal(error.code, code);
+    assert.equal(error.reason, reason);
+    assert.equal(error.action, action);
+    assert.deepEqual(
+      error.retryDelaysMs,
+      action === 'retry' ? RETRY : undefined
+    );
+    assert.ok(error.hint.length > 0);
+  });
+}
+
+test('library checks on Android tell the app what to do', async () => {
+  for (const [method, code, action] of [
+    [
+      'prepareStandardProvider',
+      'CLOUD_PROJECT_NUMBER_IS_INVALID',
+      'fix-integration',
+    ],
+    ['requestIntegrityToken', 'PROVIDER_NOT_PREPARED', 'prepare-provider'],
+    ['generateKey', 'UNSUPPORTED_PLATFORM', 'stop'],
+  ]) {
+    const error = await rejection(method, javaError(`${code}: x`));
+    assert.equal(error.reason, code);
+    assert.equal(error.action, action);
+  }
+});
+
+test('an error without a code gets an action but no made-up cause', async () => {
+  const offline = 'Error Domain=NSURLErrorDomain Code=-1009 "Offline"';
+  for (const [method, message, action] of [
+    ['attestKey', offline, 'new-key'],
+    ['generateKey', offline, 'unknown'],
+    ['attestKey', 'Value is undefined, expected a String', 'unknown'],
+    ['requestIntegrityToken', javaError('SOMETHING_ELSE: x'), 'unknown'],
+  ]) {
+    const error = await rejection(method, message);
+    assert.equal(error.message, message);
+    assert.equal(error.code, undefined);
+    assert.equal(error.reason, 'UNKNOWN');
+    assert.equal(error.action, action);
+  }
+});
+
+test('isIntegrityError accepts rejected errors only', async () => {
+  const { isIntegrityError } = loadTypeScript(
+    path.join(packageRoot, 'src/actions.ts')
+  );
+  assert.ok(isIntegrityError(await rejection('attestKey', 'x')));
+  for (const other of [new Error('x'), 'x', null, undefined, { action: 'x' }]) {
+    assert.equal(isIntegrityError(other), false);
   }
 });
 
