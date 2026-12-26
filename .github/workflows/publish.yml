@@ -87,7 +87,7 @@ jobs:
       contents: write
       id-token: write
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      docs_version: ${{ steps.docs.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -214,6 +214,14 @@ jobs:
             git push origin "$TAG"
           fi
 
+      # Later steps can fail without holding back the docs: npm and the tag are ready here.
+      - name: Mark the docs as ready
+        id: docs
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -231,7 +239,7 @@ jobs:
   # GITHUB_TOKEN tags and releases start no workflows, but workflow_dispatch does.
   publish-docs:
     name: Publish the documentation
-    if: ${{ !cancelled() && needs.publish.result == 'success' && !inputs.dry_run }}
+    if: ${{ !cancelled() && needs.publish.outputs.docs_version != '' }}
     needs: publish
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -241,5 +249,5 @@ jobs:
       - name: Start the documentation workflow on main
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.publish.outputs.version }}
-        run: gh workflow run docs.yml --ref main --repo "$GITHUB_REPOSITORY" -f version="$VERSION"
+          VERSION: ${{ needs.publish.outputs.docs_version }}
+        run: gh workflow run docs.yml --ref main --repo "$GITHUB_REPOSITORY" -f stable_version="$VERSION"
