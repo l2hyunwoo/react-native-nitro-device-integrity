@@ -12,6 +12,8 @@ export const output = 'doc_build';
 export const anchor = { slugify: (text: string) => slug(text) };
 /** True on the branch that builds the docs for the next major version. */
 export const prerelease = false;
+// This project does not install the Node.js types.
+declare const process: { env: Record<string, string | undefined> };
 /** The deploy workflow sets NEXT_DOCS when it also publishes the prerelease docs. */
 export const versions = [
   { name: '0.x', url: siteUrl },
