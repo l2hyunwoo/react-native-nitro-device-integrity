@@ -57,7 +57,44 @@ yarn install
 yarn dev
 ```
 
-`yarn build` fails when a translation, link, or heading anchor is missing. A merge to `main` publishes the site.
+`yarn build` fails when a translation, link, or heading anchor is missing.
+
+### Publishing the site
+
+Pull requests and merges only build and check the site. The public site changes when a version is published to npm:
+
+- `/react-native-nitro-device-integrity/` shows the docs of the `latest` version of `react-native-nitro-device-integrity`.
+- `/react-native-nitro-device-integrity/next/` shows the docs of the `next` version of `@nitro-device-integrity/react-native`.
+
+After npm accepts a version, the release workflow starts `docs.yml` on `main`. It builds both parts from their release tags, so docs merged after a release wait for the next one. If the publish fails, the site does not change.
+
+To publish a docs fix before the next release:
+
+1. Merge the fix into `main`, or into `v2` for the prerelease docs. This keeps it in later versions.
+2. Copy only that commit to the branch `docs/v<version>` of the published version. If the branch exists on GitHub, use `git switch "docs/v$version"` instead of creating it.
+
+   ```sh
+   git fetch origin --tags
+   version=$(npm view react-native-nitro-device-integrity dist-tags.latest)
+   git switch --no-track -c "docs/v$version" "react-native-nitro-device-integrity@$version"
+   git cherry-pick -x <commit>
+   git push origin "docs/v$version"
+   ```
+
+   For the prerelease docs, use the prerelease version and its tag:
+
+   ```sh
+   version=$(npm view @nitro-device-integrity/react-native dist-tags.next)
+   git switch --no-track -c "docs/v$version" "@nitro-device-integrity/react-native@$version"
+   ```
+
+3. Start the workflow. It uses the `docs/v<version>` branch instead of the tag.
+
+   ```sh
+   gh workflow run docs.yml --ref main
+   ```
+
+The branch may change only `docs/`; the workflow stops otherwise. The next release has its own tag, so the branch is no longer used after it.
 
 ## Commit messages
 
