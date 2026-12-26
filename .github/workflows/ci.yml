@@ -93,7 +93,9 @@ jobs:
         run: yarn typecheck
 
       - name: Check host copies of packages/core
-        run: node scripts/materialize.mjs --check
+        run: |
+          node --test scripts/materialize.test.mjs
+          node scripts/materialize.mjs --check
 
       - name: Run JS regression tests
         run: yarn test
