@@ -14,6 +14,7 @@
     "test:android": "cd example/android && ./gradlew :nitro-device-integrity_react-native:testDebugUnitTest --no-daemon",
     "test:ios": "node --test packages/core/__tests__/swift-regressions.cjs",
     "test:security": "node --test scripts/security-regressions.cjs",
+    "test:release": "node --test scripts/move-latest.test.mjs",
     "clean": "del-cli packages/react-native/lib packages/react-native/nitrogen/generated packages/react-native/plugin/build packages/react-native/android/build packages/nitro-ui/nitrogen/generated example/android/build example/android/app/build example/ios/build",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-nitro-ui-version.mjs && yarn install --mode update-lockfile",
