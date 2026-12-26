@@ -57,7 +57,7 @@ yarn install
 yarn dev
 ```
 
-번역, 링크, 제목 앵커가 빠지면 `yarn build`가 실패합니다. `v2`에 병합하면 사이트가 `/next/`에 배포됩니다.
+번역, 링크, 제목 앵커가 빠지면 `yarn build`가 실패합니다. 병합만으로는 사이트가 공개되지 않습니다. `v2`의 버전이 npm에 배포되면 그 버전의 문서가 `/next/`에 공개됩니다. 다음 릴리스 전에 문서 수정을 공개하려면 `main`의 [사이트 공개](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING-ko.md#사이트-공개)를 따르세요.
 
 ## 커밋 메시지
 

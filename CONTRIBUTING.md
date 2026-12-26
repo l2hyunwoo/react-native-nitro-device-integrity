@@ -57,7 +57,7 @@ yarn install
 yarn dev
 ```
 
-`yarn build` fails when a translation, link, or heading anchor is missing. A merge to `v2` publishes the site under `/next/`.
+`yarn build` fails when a translation, link, or heading anchor is missing. A merge does not publish the site. When npm accepts a version from `v2`, its docs are published under `/next/`. To publish a docs fix before the next release, follow [Publishing the site](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md#publishing-the-site) on `main`.
 
 ## Commit messages
 
