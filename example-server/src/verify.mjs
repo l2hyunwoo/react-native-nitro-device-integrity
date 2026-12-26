@@ -22,9 +22,7 @@ import { compare, verdictSummary } from './expected-results.mjs';
 
 const APP_ID = 'nitrodeviceintegrity.demo';
 const PORT = 8787;
-const SECRETS =
-  process.env.INTEGRITY_SECRETS_DIR ??
-  join(homedir(), '.config/nitro-device-integrity');
+const FILES = join(homedir(), '.config/nitro-device-integrity');
 const KEYCHAIN_ITEM = 'nitro-device-integrity-upload';
 const androidRoot = fileURLToPath(
   new URL('../../example/android', import.meta.url)
@@ -46,7 +44,7 @@ function fail(message) {
 }
 
 function secretFile(name) {
-  const path = join(SECRETS, name);
+  const path = join(FILES, name);
   if (!existsSync(path)) fail(`Missing file: ${path}`);
   if (statSync(path).mode & 0o077) {
     fail(`Other users can read ${path}. Run: chmod 600 "${path}"`);
@@ -149,8 +147,8 @@ function startServer(platform) {
     const rows = compare(mode, [...results, ...serverResults.splice(0)]);
     console.table(rows);
     const failed = rows.filter((row) => row.result === 'FAIL').length;
-    const path = join(SECRETS, `report-${mode}-${Date.now()}.json`);
-    mkdirSync(SECRETS, { recursive: true, mode: 0o700 });
+    const path = join(FILES, `report-${mode}-${Date.now()}.json`);
+    mkdirSync(FILES, { recursive: true, mode: 0o700 });
     writeFileSync(
       path,
       `${JSON.stringify({ mode, environment, rows }, null, 2)}\n`
