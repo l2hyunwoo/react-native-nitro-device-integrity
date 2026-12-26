@@ -12,7 +12,13 @@ export const output = 'doc_build';
 export const anchor = { slugify: (text: string) => slug(text) };
 /** True on the branch that builds the docs for the next major version. */
 export const prerelease = false;
-export const versions = [{ name: '0.x', url: siteUrl }];
+/** The deploy workflow sets NEXT_DOCS when it also publishes the prerelease docs. */
+export const versions = [
+  { name: '0.x', url: siteUrl },
+  ...(process.env.NEXT_DOCS === 'true'
+    ? [{ name: '2.x (next)', url: `${siteUrl}next/` }]
+    : []),
+];
 export const editPattern = `${repository}/edit/main/docs/docs/:path`;
 export const description = {
   en: 'Issue Play Integrity, App Attest, and DeviceCheck tokens in React Native with Nitro Modules.',
