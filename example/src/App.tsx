@@ -1,10 +1,8 @@
 /**
  * Demo app for react-native-nitro-device-integrity
  *
- * Demonstrates ISSUING attestation tokens on-device. It deliberately does NOT
- * verify them — verification is the developer server's responsibility. Each
- * issued token is shown truncated; in a real app you would POST it to your
- * backend.
+ * The first sections issue attestation tokens one step at a time. The last
+ * section sends real requests to `example-server`, which verifies them.
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -19,7 +17,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
+import {
+  createDeviceIntegrity,
+  isIntegrityError,
+} from 'react-native-nitro-device-integrity';
+import { ServerSection } from './components/ServerSection';
 import { ResultCard, type ResultState } from './components/ResultCard';
 import { sha256Base64 } from './utils/hash';
 
@@ -59,15 +61,7 @@ export default function App() {
         ) : (
           <AppAttestSection integrity={integrity} />
         )}
-
-        <View style={styles.footer}>
-          <Text style={styles.footerTitle}>What happens next?</Text>
-          <Text style={styles.footerText}>
-            In production, POST the issued token to your backend. Your server
-            verifies it (Play Integrity {'→'} Google decode endpoint; App Attest{' '}
-            {'→'} Apple root-CA chain). This app stops at issuing.
-          </Text>
-        </View>
+        <ServerSection integrity={integrity} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -273,6 +267,7 @@ function Badge({ label }: { label: string }) {
 }
 
 function errorMessage(e: unknown): string {
+  if (isIntegrityError(e)) return `${e.action}: ${e.message}\n${e.hint}`;
   if (e instanceof Error) return e.message;
   return String(e);
 }
@@ -377,22 +372,5 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 15,
     fontWeight: '600',
-  },
-  footer: {
-    marginTop: 24,
-    padding: 16,
-    backgroundColor: '#eef3f8',
-    borderRadius: 12,
-  },
-  footerTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1a1a1a',
-  },
-  footerText: {
-    fontSize: 13,
-    color: '#555',
-    lineHeight: 20,
-    marginTop: 6,
   },
 });

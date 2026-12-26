@@ -6,8 +6,9 @@ Demonstration app for [`react-native-nitro-device-integrity`](../package) —
 opt-in, hardware-backed device attestation (Play Integrity on Android, App
 Attest + DeviceCheck on iOS).
 
-The app **issues** attestation tokens and shows them on screen (truncated). It
-does **not** verify them — verification is your server's job. See the
+The app **issues** attestation tokens and shows them on screen (truncated). The
+_With a server_ section sends requests to [`example-server`](../example-server),
+which verifies them. See the
 [API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification)
 for the server-side verification guide.
 
@@ -18,6 +19,8 @@ for the server-side verification guide.
   _Request integrity token_ (Play Integrity Standard).
 - **iOS**: _Generate key_ → _Attest key_ → _Generate assertion_ (App Attest),
   plus a _DeviceCheck token_ button.
+- **With a server**: a protected request that follows `error.action` and the
+  server's answer (`src/protectedRequest.ts`), and checks for real devices.
 - Graceful errors when the device/setup is unsupported (e.g. iOS Simulator).
 
 `clientDataHash` / `requestHash` are computed in-app with a self-contained
@@ -93,4 +96,4 @@ The harness starts Metro. A Release app uses bundled JavaScript and cannot load 
 
 ## Production integration
 
-The demo uses fixed sample challenges and does not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification).
+The step-by-step sections use fixed sample challenges and do not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification).
