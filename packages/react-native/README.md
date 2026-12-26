@@ -50,7 +50,7 @@ yarn add @nitro-device-integrity/react-native@next \
 - **iOS:** Nitro v1 builds through Swift Package Manager, not CocoaPods. First set the app's iOS deployment target to 16.0 or later. If the app uses CocoaPods, then run `npx react-native spm add --deintegrate` once. If it already uses SPM, run `npx react-native spm update`. React Native CLI 20 finds the iOS project through `ios/Podfile`, so keep that file, even if it is empty. CLI 21 does not need it. Every native dependency of the app needs a `Package.swift`.
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
 - **iOS accounts:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
-- **Expo:** the React Native package includes the config plugin (`app.plugin.js`) from 1.x. See the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin). It has not been tested with 2.x.
+- **Expo:** the React Native package includes the config plugin (`app.plugin.js`) from 1.x. See the [Expo setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/guide/expo-setup). It has not been tested with 2.x.
 
 ### React Native 0.89 on Android
 
@@ -113,7 +113,7 @@ console.log(integrity.isSupported);
 
 Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
 
-Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) (written for 1.x; the API is the same) for complete examples, input requirements, error codes, and server verification guidance.
+Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See the [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/api/) for complete examples, input requirements, error codes, and server verification guidance.
 
 ## Limitations
 

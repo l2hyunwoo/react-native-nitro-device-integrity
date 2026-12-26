@@ -8,7 +8,7 @@ Attest + DeviceCheck on iOS).
 
 The app **issues** attestation tokens and shows them on screen (truncated). It
 does **not** verify them — verification is your server's job. See the
-[API documentation](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#server-verification-your-responsibility)
+[API documentation](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/guide/server-verification)
 for the server-side verification guide.
 
 ## What it shows
@@ -92,4 +92,4 @@ The harness starts Metro. A Release app uses bundled JavaScript and cannot load 
 
 ## Production integration
 
-The demo uses fixed sample challenges and does not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#server-verification-your-responsibility).
+The demo uses fixed sample challenges and does not verify tokens. Production apps must get fresh, one-time challenges from their server and verify the issued results before accepting protected actions. See the [attestation API and server verification guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/guide/server-verification).
