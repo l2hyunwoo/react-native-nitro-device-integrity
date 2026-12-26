@@ -19,7 +19,7 @@ if (integrity.providerType === 'appAttest') {
 }
 ```
 
-Keys do not survive an app reinstall. When a call rejects with `INVALID_KEY`, generate and attest a new key.
+Keys do not survive an app reinstall. When a call rejects with the action `new-key`, generate and attest a new key once.
 
 ## Sign each request
 
@@ -34,6 +34,6 @@ await postToYourServer({ keyId, assertion, clientData });
 
 Send the exact `clientData` string you hashed so the server can verify the same bytes and compare its embedded challenge with the one it issued for that request.
 
-Every call can reject, for example on an unsupported device. Handle the rejection, and do not treat it as a trusted device. See [Errors](/api/errors).
+Every call can reject, for example on an unsupported device. Handle the rejection, and do not treat it as a trusted device. [`error.action`](/api/errors#what-to-do) tells what to do next.
 
 Next, [verify the results on your server](/guide/server-verification#app-attest-ios). For a lighter, device-level signal, see [DeviceCheck](/api/device-check).

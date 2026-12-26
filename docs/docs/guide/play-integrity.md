@@ -28,7 +28,7 @@ await postToYourServer({ token, request });
 
 `base64Sha256` and `postToYourServer` are helpers that your app supplies.
 
-Every call can reject, for example on an unsupported device. Handle the rejection, and do not treat it as a trusted device. See [Errors](/api/errors).
+Every call can reject, for example on an unsupported device. Handle the rejection, and do not treat it as a trusted device. [`error.action`](/api/errors#what-to-do) tells what to do next.
 
 ## Use Classic for rare, high-value actions
 
