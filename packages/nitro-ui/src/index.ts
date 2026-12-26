@@ -18,12 +18,16 @@ import type {
 } from './DeviceIntegrity.nitro';
 import { withErrorCodes } from './errors';
 
+export { isIntegrityError } from './actions';
+export type { IntegrityAction, IntegrityError } from './actions';
+
 /**
  * Create the DeviceIntegrity HybridObject instance.
  *
  * Library errors carry the documented code in `error.code`, and `error.message`
  * starts with the same code. `error.cause` is the original native error. Errors
- * without a documented code are passed through unchanged.
+ * without a documented code keep their own message. Every rejected error has an
+ * `error.action` that tells what to do next. Use `isIntegrityError` to read it.
  *
  * @example
  * ```typescript
