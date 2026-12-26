@@ -57,7 +57,44 @@ yarn install
 yarn dev
 ```
 
-번역, 링크, 제목 앵커가 빠지면 `yarn build`가 실패합니다. `main`에 병합하면 사이트가 배포됩니다.
+번역, 링크, 제목 앵커가 빠지면 `yarn build`가 실패합니다.
+
+### 사이트 공개
+
+PR과 병합에서는 사이트를 빌드하고 검사하기만 합니다. 공개 사이트는 npm에 버전을 배포할 때 바뀝니다.
+
+- `/react-native-nitro-device-integrity/`에는 `react-native-nitro-device-integrity`의 `latest` 버전 문서가 표시됩니다.
+- `/react-native-nitro-device-integrity/next/`에는 `@nitro-device-integrity/react-native`의 `next` 버전 문서가 표시됩니다.
+
+npm 배포가 성공하면 릴리스 워크플로가 `main`의 `docs.yml`을 시작합니다. 두 문서를 각각의 릴리스 태그에서 빌드하므로, 릴리스 뒤에 병합한 문서는 다음 릴리스 때 공개됩니다. 배포에 실패하면 사이트는 바뀌지 않습니다.
+
+다음 릴리스 전에 문서 수정을 공개하려면 다음과 같이 합니다.
+
+1. 수정을 `main`에 병합합니다. 사전 배포판 문서는 `v2`에 병합합니다. 그래야 다음 버전에도 수정이 남습니다.
+2. 해당 커밋만 배포된 버전의 `docs/v<버전>` 브랜치로 옮깁니다. GitHub에 브랜치가 이미 있으면 새로 만들지 말고 `git switch "docs/v$version"`을 사용합니다.
+
+   ```sh
+   git fetch origin --tags
+   version=$(npm view react-native-nitro-device-integrity dist-tags.latest)
+   git switch --no-track -c "docs/v$version" "react-native-nitro-device-integrity@$version"
+   git cherry-pick -x <커밋>
+   git push origin "docs/v$version"
+   ```
+
+   사전 배포판 문서는 사전 배포 버전과 그 태그를 사용합니다.
+
+   ```sh
+   version=$(npm view @nitro-device-integrity/react-native dist-tags.next)
+   git switch --no-track -c "docs/v$version" "@nitro-device-integrity/react-native@$version"
+   ```
+
+3. 워크플로를 시작합니다. 태그 대신 `docs/v<버전>` 브랜치를 사용합니다.
+
+   ```sh
+   gh workflow run docs.yml --ref main
+   ```
+
+이 브랜치에서는 `docs/`만 바꿀 수 있습니다. 다른 파일이 바뀌면 워크플로가 중단됩니다. 다음 릴리스에는 새 태그가 있으므로 이 브랜치는 더 이상 쓰이지 않습니다.
 
 ## 커밋 메시지
 
