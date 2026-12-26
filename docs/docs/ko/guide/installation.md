@@ -24,6 +24,16 @@ npx react-native spm deinit
 cd ios && pod install
 ```
 
+## 코딩 에이전트 {#coding-agents}
+
+패키지에는 설치한 버전에 맞는 [스킬](https://agentskills.io)이 들어 있습니다. 라이브러리를 쓸 때와 쓰지 말아야 할 때, 요청을 보호하는 방법, 자주 하는 실수를 담았습니다. 에이전트는 `node_modules` 안을 찾아보지 않으므로 프로젝트에 연결하세요.
+
+```sh
+npx skills sync
+```
+
+모든 의존 패키지의 스킬을 `.agents/skills`에 연결합니다. 쓰기 전에 내용을 확인하세요. 패키지를 추가하면 다시 실행하세요.
+
 ## 설치 확인 {#check-the-installation}
 
 ```ts

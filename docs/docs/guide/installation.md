@@ -20,6 +20,16 @@ npx react-native spm deinit
 cd ios && pod install
 ```
 
+## Coding agents {#coding-agents}
+
+The package contains a [skill](https://agentskills.io) for the installed version: when to use the library, how to protect a request, and common mistakes. Agents do not look inside `node_modules`, so link it into your project:
+
+```sh
+npx skills sync
+```
+
+This links the skills of all your dependencies into `.agents/skills`. Review them before use. Run the command again after you add a package.
+
 ## Check the installation
 
 ```ts

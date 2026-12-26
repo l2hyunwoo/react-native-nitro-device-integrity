@@ -23,3 +23,22 @@ translationOf: guide/platform-setup.md
 > **개발자 계정과 앱 타깃 설정이 필요합니다**
 >
 > 위 항목은 개발자 계정과 앱 타깃에서 관리합니다. 라이브러리가 대신 설정할 수는 없습니다. 앱 설정을 마친 뒤 토큰을 발급합니다.
+
+## 앱 검사 {#check-your-app}
+
+`ios`나 `app.json`이 있는 폴더에서 실행하세요. 파일을 읽기만 합니다.
+
+```sh
+npx react-native-nitro-device-integrity check
+```
+
+| 규칙 | 문제 |
+| --- | --- |
+| `missing-app-attest-entitlement` | App Attest를 호출하지만 iOS 프로젝트에 entitlement가 없습니다. |
+| `provider-not-prepared` | Standard 토큰을 요청하지만 `prepareStandardProvider()`를 호출하지 않습니다. |
+| `verified-in-app` | 앱 코드가 Google이나 Apple의 검증 서버를 호출합니다. 이 호출은 서버에서만 해야 합니다. |
+| `verifier-location-unknown` | 검증 서버를 호출하는 파일이 앱 코드인지 서버 코드인지 알 수 없습니다(`info`). |
+| `app-attest-entitlement-unknown` | App Attest를 호출하지만 이 폴더에 iOS 프로젝트나 Expo 설정이 없습니다(`info`). |
+| `nothing-to-verify` | 토큰, attestation, assertion을 한 번도 요청하지 않습니다. |
+
+서버, Play Console, Apple Developer 포털의 상태는 볼 수 없습니다. 도구에서 쓰려면 `--json`을 붙이세요. 종료 코드는 오류가 있으면 1, 검사를 끝내지 못하면 2입니다. `build`, `dist`, 심볼릭 링크는 열지 않습니다.
