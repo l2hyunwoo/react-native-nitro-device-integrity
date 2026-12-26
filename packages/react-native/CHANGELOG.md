@@ -1,5 +1,11 @@
 # react-native-nitro-device-integrity
 
+## 2.0.0-next.3
+
+### Patch Changes
+
+- 3ccc19d: Link the README to the documentation site for 2.x.
+
 ## 2.0.0-next.2
 
 ### Minor Changes
