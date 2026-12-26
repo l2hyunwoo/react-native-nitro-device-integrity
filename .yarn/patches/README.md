@@ -26,3 +26,11 @@ The documentation site uses Rspress 2 and no longer depends on either package.
   fails with `'folly/folly-config.h' file not found`. This patch only affects this
   repository. Apps use the Gradle setting from the README instead. Remove the patch
   after an update to a Nitro release that sets these definitions.
+
+## Compatibility patches
+
+- **@react-native-harness/config 1.6.0 and 1.7.0 — zod 4:** Harness requires zod 3, and every
+  zod 3 release is affected by GHSA-mrhx-c7xc-m3w5. A `resolutions` entry installs
+  zod 4 for the `^3.25.67` range that Harness asks for. The patch replaces the two zod 3
+  APIs that zod 4 removed: `z.function().args()` and `ZodError.errors`.
+  Remove the patch and the `zod@npm:^3.25.67` resolution when Harness supports zod 4.
