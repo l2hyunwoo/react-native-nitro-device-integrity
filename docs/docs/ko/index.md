@@ -3,7 +3,7 @@ translationOf: index.md
 layout: home
 title: React Native device attestation 라이브러리
 home:
-  title: 요청이 진짜 앱에서 왔는지 확인하기
+  title: "믿지 말고\n증명하세요. 🛡️"
   lead: React Native에서 Play Integrity, App Attest, DeviceCheck 토큰을 받습니다. 라이브러리는 기기에서 토큰을 발급하고, 검증은 서버가 합니다.
   install: npm install react-native-nitro-device-integrity react-native-nitro-modules
   mascot: { width: 334, height: 900 }

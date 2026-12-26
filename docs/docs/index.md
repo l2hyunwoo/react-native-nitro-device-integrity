@@ -2,7 +2,7 @@
 layout: home
 title: Device attestation for React Native
 home:
-  title: Prove a request came from your real app
+  title: "Don't trust.\nAttest. 🛡️"
   lead: Get Play Integrity, App Attest, and DeviceCheck tokens in React Native. The library issues tokens on the device, and your server verifies them.
   install: npm install react-native-nitro-device-integrity react-native-nitro-modules
   mascot: { width: 334, height: 900 }
