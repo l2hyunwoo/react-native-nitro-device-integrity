@@ -1,0 +1,13 @@
+/* Accent colors taken from this library's mascot. */
+:root {
+  --accent: #1d6549;
+  --accent-strong: #154f38;
+  --accent-soft: #dcefe5;
+  --accent-detail: #d9ab35;
+}
+.dark {
+  --accent: #82d1ab;
+  --accent-strong: #abe4c8;
+  --accent-soft: #133a2a;
+  --accent-detail: #d9ab35;
+}

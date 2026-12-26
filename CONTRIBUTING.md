@@ -10,7 +10,7 @@ This repository is a [Yarn workspaces](https://yarnpkg.com/features/workspaces) 
 
 - `package/`: the `react-native-nitro-device-integrity` library.
 - `example/`: the Integrity Demo app. It uses the local library.
-- `docs/`: the API reference ([English](docs/device-attestation.md), [한국어](docs/device-attestation-ko.md)).
+- `docs/`: the [documentation site](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/). It has its own `yarn.lock`.
 
 Use the Node.js version in [`.nvmrc`](./.nvmrc). Install the dependencies from the repository root:
 
@@ -46,6 +46,18 @@ To run the demo, install the iOS pods with `yarn pod`, then run `yarn example io
 Android tests live in `package/android/src/test` and run with JUnit and Google SDK mocks through the demo's Gradle project. The iOS suite compiles production Swift with small platform doubles. These suites do not call Google or Apple servers.
 
 For native-to-JavaScript rejection tests on a device, follow the [Integrity Demo harness instructions](example/README.md#device-tests).
+
+## Documentation
+
+The pages are in `docs/docs/`, and the Korean pages are in `docs/docs/ko/` with the same paths. To add a page, also add it to the menu in `docs/.vitepress/site.mts`.
+
+```sh
+cd docs
+yarn install
+yarn dev
+```
+
+`yarn build` fails when a translation, link, or heading anchor is missing. A merge to `main` publishes the site.
 
 ## Commit messages
 

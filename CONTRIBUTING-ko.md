@@ -10,7 +10,7 @@
 
 - `package/`: `react-native-nitro-device-integrity` 라이브러리
 - `example/`: Integrity Demo 앱. 로컬 라이브러리를 사용합니다.
-- `docs/`: API 레퍼런스([English](docs/device-attestation.md), [한국어](docs/device-attestation-ko.md))
+- `docs/`: [문서 사이트](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/). `yarn.lock`을 따로 사용합니다.
 
 Node.js는 [`.nvmrc`](./.nvmrc)의 버전을 사용합니다. 저장소 루트에서 의존성을 설치합니다.
 
@@ -46,6 +46,18 @@ yarn prepare
 Android 테스트는 `package/android/src/test`에 있고, 데모의 Gradle 프로젝트에서 JUnit과 Google SDK mock으로 실행합니다. iOS 테스트는 실제 Swift 코드를 작은 플랫폼 대역과 함께 컴파일합니다. 두 테스트 모두 Google·Apple 서버를 호출하지 않습니다.
 
 기기에서 네이티브 거부가 JavaScript로 전달되는지 확인하려면 [Integrity Demo harness 안내](example/README-ko.md#기기-테스트)를 따르세요.
+
+## 문서
+
+문서는 `docs/docs/`에 있고, 한국어 문서는 `docs/docs/ko/`에 같은 경로로 있습니다. 페이지를 추가할 때는 `docs/.vitepress/site.mts`의 메뉴에도 추가합니다.
+
+```sh
+cd docs
+yarn install
+yarn dev
+```
+
+번역, 링크, 제목 앵커가 빠지면 `yarn build`가 실패합니다. `main`에 병합하면 사이트가 배포됩니다.
 
 ## 커밋 메시지
 
