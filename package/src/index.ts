@@ -1,9 +1,9 @@
 /**
  * React Native Nitro Device Integrity
  *
- * Opt-in hardware-backed device attestation through Nitro's zero-overhead JSI
- * bindings. Android uses the Play Integrity API; iOS uses App Attest
- * (DCAppAttestService) and DeviceCheck (DCDevice).
+ * Opt-in hardware-backed device attestation, built on Nitro Modules. Android
+ * uses the Play Integrity API; iOS uses App Attest (DCAppAttestService) and
+ * DeviceCheck (DCDevice).
  *
  * This package is a **token-issuing client only**. Tokens are opaque and must
  * be verified by your own backend — see the package README for the server-side

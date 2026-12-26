@@ -4,7 +4,7 @@
 
 선택적으로 설치하는 하드웨어 기반 device attestation 패키지 [`react-native-nitro-device-integrity`](../package/README-ko.md)의 예제입니다. Android는 Play Integrity, iOS는 App Attest + DeviceCheck를 사용합니다.
 
-앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. 발급한 토큰은 서버에서 검증해야 합니다. [API 문서](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)의 서버 검증 안내를 참고하세요.
+앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. 발급한 토큰은 서버에서 검증해야 합니다. [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/server-verification)의 서버 검증 안내를 참고하세요.
 
 ## 표시하는 기능
 
@@ -77,4 +77,4 @@ provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 
 
 ## 실제 서비스에 적용하기
 
-데모는 고정된 테스트 challenge를 사용하고 토큰을 검증하지 않습니다. 실제 앱은 서버에서 새로운 일회용 challenge를 받고 보호할 작업을 허용하기 전에 발급 결과를 검증해야 합니다. [Attestation API와 서버 검증 안내](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation-ko.md)를 참고하세요.
+데모는 고정된 테스트 challenge를 사용하고 토큰을 검증하지 않습니다. 실제 앱은 서버에서 새로운 일회용 challenge를 받고 보호할 작업을 허용하기 전에 발급 결과를 검증해야 합니다. [Attestation API와 서버 검증 안내](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/server-verification)를 참고하세요.
