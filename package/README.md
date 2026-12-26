@@ -14,6 +14,13 @@ Install it when your app needs tokens that your backend can verify. It adds nati
 
 > **Your backend must verify the issued tokens, attestations, and assertions before accepting a protected action.** The library provides the native APIs; your server decides whether to trust a request.
 
+## Documentation
+
+- [How attestation works](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/how-it-works)
+- [Protect a request on Android](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/play-integrity) and [on iOS](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/app-attest)
+- [Verify on your server](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification)
+- [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/)
+
 ## Installation
 
 ```sh
@@ -32,9 +39,9 @@ Rebuild your native app after installation. The package targets iOS 14.0+ and An
 
 - **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
 - **iOS:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
-- **Expo:** see the [Expo setup guide](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#expo-config-plugin) for the optional config plugin.
+- **Expo:** see the [Expo setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/expo-setup) for the optional config plugin.
 
-See [platform setup](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md#setup-requirements) for details.
+See [platform setup](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/platform-setup) for details.
 
 ## Usage
 
@@ -59,7 +66,7 @@ console.log(integrity.isSupported);
 
 Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
 
-Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See the [API reference](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/docs/device-attestation.md) for complete examples, input requirements, error codes, and server verification guidance.
+Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See [Errors](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/errors) for the codes.
 
 ## Limitations
 
