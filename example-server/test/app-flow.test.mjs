@@ -362,3 +362,15 @@ test('a wrong or missing device result is a failure', () => {
   assert.equal(rows[0].result, 'FAIL');
   assert.equal(failedRows('ios', []).length, 8);
 });
+
+test('the replay checks fail when the device never sent a proof', async () => {
+  const app = connect('playIntegrity', {
+    prepareStandardProvider: times(2, 'STANDARD_INTEGRITY_ERROR_-9'),
+  });
+  const failed = failedRows('android', await runServerChecks(app.options));
+  const missing = failed.filter(({ actual }) => actual === 'missing');
+  assert.deepEqual(
+    missing.map(({ name }) => name),
+    ['same request again', 'changed request']
+  );
+});

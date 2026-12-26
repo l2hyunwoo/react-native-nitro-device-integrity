@@ -59,19 +59,26 @@ export async function runServerChecks(
 
   await check('first request', () => send('item-42'));
   await check('second request', () => send('item-43'));
-  await check('same request again', () => post('/protected', sent));
-  await check('changed request', async () =>
-    post('/protected', { ...sent, clientData: await newClientData('item-44') })
-  );
+  // Without a proof, the server refuses these requests for another reason.
+  if (sent.proof) {
+    await check('same request again', () => post('/protected', sent));
+    await check('changed request', async () =>
+      post('/protected', {
+        ...sent,
+        clientData: await newClientData('item-44'),
+      })
+    );
+  }
 
   if (integrity.providerType === 'appAttest') {
     const hash = await sha256Base64('item-45');
     await check('unknown key', () =>
       integrity.generateAssertion(`${'A'.repeat(43)}=`, hash)
     );
-    await check('key attested twice', () =>
-      integrity.attestKey(sent.proof?.keyId ?? '', hash)
-    );
+    const keyId = sent.proof?.keyId;
+    if (keyId) {
+      await check('key attested twice', () => integrity.attestKey(keyId, hash));
+    }
     await check('DeviceCheck token', () => integrity.getDeviceCheckToken());
     return results;
   }
