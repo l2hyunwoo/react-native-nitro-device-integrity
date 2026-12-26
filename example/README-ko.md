@@ -56,21 +56,21 @@ provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 
 
 [기여 안내](../CONTRIBUTING-ko.md#테스트)에 따라 workspace 의존성을 설치하고 integrity 패키지를 준비하세요.
 
-1. [rn-harness.config.mjs](rn-harness.config.mjs)에서 사용할 수 있는 시뮬레이터나 연결한 Android 기기를 선택하세요. 설정한 iOS 런타임이 설치되어 있어야 합니다. 버전은 `INTEGRITY_IOS_VERSION`으로 바꿀 수 있습니다.
-2. 같은 기기에 **Debug** 데모 앱을 설치하세요. iOS는 `<configured simulator name>`을 설정 파일의 시뮬레이터 이름으로 바꿉니다.
+1. 이미 있는 시뮬레이터(`xcrun simctl list devices available`)나, 켜져 있는 에뮬레이터 또는 연결한 Android 기기(`adb devices`)를 고르세요.
+2. 같은 기기에 **Debug** 데모 앱을 설치하세요. iOS는 다음 명령을 사용합니다.
 
    ```sh
-   yarn example ios --mode Debug --simulator "<configured simulator name>" --no-packager
+   yarn example ios --mode Debug --simulator "<simulator name>" --no-packager
    ```
 
-   Android는 설정 파일에서 연결한 기기를 선택하고 `yarn example android --no-packager`로 Debug 앱을 설치하세요.
+   Android는 `yarn example android --device "<serial>" --no-packager`로 설치하세요.
 
-3. 레포지터리 루트에서 해당 플랫폼의 하네스를 실행하세요.
+3. 레포지터리 루트에서 기기를 지정해 해당 플랫폼의 하네스를 실행하세요. 기기를 지정하지 않으면 하네스가 지정 방법을 알려 주고 멈춥니다.
 
    ```sh
-   yarn example test:e2e:ios
-   # Or, with the configured Android device connected:
-   yarn example test:e2e:android
+   SIM_DEVICE="<simulator name>" SIM_OS="<iOS version>" yarn example test:e2e:ios
+   # Android
+   ANDROID_SERIAL="<serial>" yarn example test:e2e:android
    ```
 
 하네스가 Metro를 시작합니다. Release 앱은 번들에 포함된 JavaScript를 사용하므로 이 테스트를 불러올 수 없습니다. 지원 여부, 잘못된 해시 입력, JavaScript 브리지를 거치는 네이티브 promise reject를 검사합니다. 시뮬레이터 결과는 클라이언트 동작을 확인하며 실기기의 attestation과 백엔드 검증은 별도로 확인해야 합니다.
