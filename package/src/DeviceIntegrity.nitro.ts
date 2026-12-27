@@ -137,8 +137,8 @@ export interface DeviceIntegrity
    *
    * The returned `keyId` is the ONLY handle to this key. **You must persist it
    * yourself** (e.g. Keychain). The library does not store the keyId.
-   * App Attest keys do not survive app reinstall; regenerate on
-   * `DCError.invalidKey`.
+   * App Attest keys do not survive app reinstall; regenerate when
+   * `error.action` is `new-key`.
    *
    * @returns The new key identifier string.
    * @platform ios 14.0+ (rejects on Android, simulator, or iOS < 14)

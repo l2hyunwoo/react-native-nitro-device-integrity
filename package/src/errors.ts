@@ -1,3 +1,4 @@
+import { withAction } from './actions';
 import type { DeviceIntegrity } from './DeviceIntegrity.nitro';
 
 const METHODS = [
@@ -15,15 +16,22 @@ const METHODS = [
 const NATIVE_ERROR =
   /^(?:DeviceIntegrity\.\w+\(\.\.\.\): )?(?:java\.lang\.RuntimeException: |Error Domain=DeviceIntegrity Code=-?\d+ ")?((UNSUPPORTED_PLATFORM|CLOUD_PROJECT_NUMBER_IS_INVALID|PROVIDER_NOT_PREPARED|(?:STANDARD|CLASSIC)_INTEGRITY_ERROR_-?\d+|INVALID_BASE64|INVALID_INPUT|INVALID_KEY|SERVER_UNAVAILABLE|FEATURE_UNSUPPORTED|UNKNOWN_SYSTEM_FAILURE|UNKNOWN): [\s\S]*)$/;
 
-/** Returns errors without a documented code unchanged. */
-export function normalizeIntegrityError(cause: unknown): unknown {
+/** Errors without a documented code keep their identity and message. */
+export function normalizeIntegrityError(
+  cause: unknown,
+  method: (typeof METHODS)[number]
+): unknown {
   if (!(cause instanceof Error)) return cause;
   const [, text, code] = NATIVE_ERROR.exec(cause.message) ?? [];
-  if (text === undefined) return cause;
+  if (text === undefined) return withAction(cause, method, cause.message);
   const message = cause.message.includes('Error Domain=')
     ? text.replace(/"(?: UserInfo=[\s\S]*)?$/, '')
     : text.replace(/\n\s+at [\s\S]*$/, '');
-  return Object.assign(new Error(message), { code, cause });
+  return withAction(
+    Object.assign(new Error(message), { code, cause }),
+    method,
+    cause.message
+  );
 }
 
 /**
@@ -39,10 +47,10 @@ export function withErrorCodes(integrity: DeviceIntegrity): DeviceIntegrity {
       value(this: unknown, ...args: unknown[]) {
         try {
           return native.apply(this, args).catch((error: unknown) => {
-            throw normalizeIntegrityError(error);
+            throw normalizeIntegrityError(error, name);
           });
         } catch (error) {
-          throw normalizeIntegrityError(error);
+          throw normalizeIntegrityError(error, name);
         }
       },
     });

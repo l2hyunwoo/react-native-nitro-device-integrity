@@ -23,7 +23,9 @@ if (integrity.providerType === 'appAttest') {
 }
 ```
 
-앱을 다시 설치하면 키가 사라집니다. 호출이 `INVALID_KEY`로 reject되면 새 키를 만들고 다시 등록하세요.
+키는 한 번만 증명할 수 있습니다. 서버가 확인할 때까지 `attestation`을 보관하고, 연결이 끊기면 같은 값을 다시 보내세요. 서버는 이미 등록한 키에 성공으로 답합니다.
+
+앱을 다시 설치하면 키가 사라집니다. 호출이 `new-key` action으로 reject되면 새 키를 한 번 만들어 다시 등록하세요.
 
 ## 요청마다 서명하기 {#sign-each-request}
 
@@ -38,6 +40,6 @@ await postToYourServer({ keyId, assertion, clientData });
 
 해시한 `clientData` 문자열을 그대로 보내세요. 서버는 같은 바이트로 서명을 검증하고 문자열에 포함된 challenge가 해당 요청에 발급한 값과 일치하는지 확인해야 합니다.
 
-지원하지 않는 기기에서처럼 모든 호출은 reject될 수 있습니다. reject를 처리하고, 신뢰할 수 있는 기기로 간주하지 마세요. [오류](/ko/api/errors)를 참고하세요.
+지원하지 않는 기기에서처럼 모든 호출은 reject될 수 있습니다. reject를 처리하고, 신뢰할 수 있는 기기로 간주하지 마세요. 다음에 할 일은 [`error.action`](/ko/api/errors#what-to-do)이 알려 줍니다.
 
 이어서 [서버에서 결과를 검증](/ko/guide/server-verification#app-attest-ios)하세요. 더 가벼운 기기 수준 신호는 [DeviceCheck](/ko/api/device-check)를 참고하세요.

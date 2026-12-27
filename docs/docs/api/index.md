@@ -13,7 +13,7 @@ const integrity = createDeviceIntegrity();
 | [Play Integrity](/api/play-integrity) | `prepareStandardProvider()`, `requestIntegrityToken()`, `requestClassicIntegrityToken()` |
 | [App Attest](/api/app-attest) | `generateKey()`, `attestKey()`, `generateAssertion()` |
 | [DeviceCheck](/api/device-check) | `getDeviceCheckToken()` |
-| [Errors](/api/errors) | `error.code` |
+| [Errors](/api/errors) | `isIntegrityError()`, `error.action`, `error.code` |
 
 ## Availability
 
