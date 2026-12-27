@@ -12,7 +12,12 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "nitro-device-integrity": "./bin/cli.js"
+  },
   "files": [
+    "bin",
+    "skills",
     "README-ko.md",
     "src",
     "lib",
