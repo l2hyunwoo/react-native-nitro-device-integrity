@@ -44,7 +44,7 @@ jobs:
             case "$path" in
               *.md | LICENSE | docs/* | .changeset/* | .oxlintrc.json) ;;
               package/android/* | example/android/* | example-server/*) ;;
-              package/__tests__/regressions.cjs | example/src/__tests__/*) ;;
+              package/__tests__/regressions.cjs | package/__tests__/check.cjs | example/src/__tests__/*) ;;
               scripts/compare-public-api.mjs | scripts/security-regressions.cjs | scripts/smoke.sh) ;;
               .github/workflows/publish.yml | .github/workflows/rerun-unacquired-jobs.yml) ;;
               *)
@@ -102,7 +102,7 @@ jobs:
           npm pack --dry-run --json --ignore-scripts | node -e '
             const out = require("fs").readFileSync(0, "utf8");
             const files = JSON.parse(out.slice(out.indexOf("[\n")))[0].files.map((f) => f.path);
-            for (const required of ["lib/module/index.js", "lib/typescript/src/index.d.ts", "app.plugin.js", "NitroDeviceIntegrity.podspec", "nitro.json"]) {
+            for (const required of ["lib/module/index.js", "lib/typescript/src/index.d.ts", "app.plugin.js", "NitroDeviceIntegrity.podspec", "nitro.json", "bin/cli.js", "skills/nitro-device-integrity/SKILL.md"]) {
               if (!files.includes(required)) throw new Error(`missing ${required}`);
             }
             for (const prefix of ["nitrogen/generated/", "plugin/build/", "ios/", "android/src/main/"]) {

@@ -19,6 +19,7 @@
 - [Android에서 요청 보호하기](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/play-integrity), [iOS에서 요청 보호하기](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/app-attest)
 - [서버에서 검증하기](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/server-verification)
 - [API 레퍼런스](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/api/)
+- [코딩 에이전트용 스킬](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/ko/guide/installation#coding-agents): `npx skills sync`
 
 ## 설치
 

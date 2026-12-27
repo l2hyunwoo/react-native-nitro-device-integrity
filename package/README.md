@@ -20,6 +20,7 @@ Install it when your app needs tokens that your backend can verify. It adds nati
 - [Protect a request on Android](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/play-integrity) and [on iOS](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/app-attest)
 - [Verify on your server](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification)
 - [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/)
+- [Skill for coding agents](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/installation#coding-agents): `npx skills sync`
 
 ## Installation
 
