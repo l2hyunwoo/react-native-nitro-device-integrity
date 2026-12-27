@@ -71,7 +71,7 @@ Your server does the rest. If you can edit the server, write all of it, for both
 - **Passing plain text as a hash.** The package does not hash. `clientDataHash` must be base64 of the 32-byte SHA-256 digest, not base64 of a hex string.
 - **Sending different bytes than you hashed.** Send the same `clientData` string to the server.
 - **Losing the `keyId`.** The package does not store it. Keys do not survive a reinstall. On `INVALID_KEY`, generate and attest a new key.
-- **Allowing the request when a call fails.** Every method can reject. Read `error.code`, and let the server decide what an unverified request may do.
+- **Allowing the request when a call fails.** Every method can reject. Check the error with `isIntegrityError(error)` and follow `error.action`. Let the server decide what an unverified request may do.
 - **Testing App Attest on the simulator.** `providerType` is `unsupported` there. Use a physical device.
 - **Changing the `development` entitlement for release.** iOS uses the production environment for TestFlight and App Store builds. Development builds need the development environment on the server.
 
