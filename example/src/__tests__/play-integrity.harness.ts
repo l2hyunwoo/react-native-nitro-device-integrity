@@ -13,7 +13,10 @@
 
 import { describe, test, expect } from 'react-native-harness';
 import { Platform } from 'react-native';
-import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
+import {
+  createDeviceIntegrity,
+  isIntegrityError,
+} from '@nitro-device-integrity/react-native';
 
 const integrity = createDeviceIntegrity();
 
@@ -49,6 +52,23 @@ describe('Play Integrity (Android-only)', () => {
       integrity.requestIntegrityToken('')
     );
     expect(message).toContain('PROVIDER_NOT_PREPARED');
+  });
+
+  test('native errors carry the action for the app', async () => {
+    const actions: string[] = [];
+    for (const invoke of [
+      () => integrity.prepareStandardProvider('not-a-number'),
+      () => integrity.requestIntegrityToken(''),
+      () => integrity.generateAssertion('key', 'not valid base64!!'),
+    ]) {
+      const error = await invoke().catch((reason: unknown) => reason);
+      actions.push(isIntegrityError(error) ? error.action : String(error));
+    }
+    expect(actions).toEqual(
+      Platform.OS === 'android'
+        ? ['fix-integration', 'prepare-provider', 'stop']
+        : ['stop', 'stop', 'fix-integration']
+    );
   });
 
   test('Android-only methods reject on iOS', async () => {

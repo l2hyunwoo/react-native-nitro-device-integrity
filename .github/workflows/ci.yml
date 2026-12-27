@@ -47,7 +47,7 @@ jobs:
             case "$path" in
               *.md | LICENSE | docs/* | .changeset/* | .oxlintrc.json) ;;
               packages/core/android/* | packages/react-native/android/* | packages/nitro-ui/android/*) ;;
-              example/android/* | example-nitro-ui/android/*) ;;
+              example/android/* | example-nitro-ui/android/* | example-server/*) ;;
               packages/react-native/__tests__/regressions.cjs | example/src/__tests__/*) ;;
               scripts/check-boundaries.sh | scripts/compare-public-api.mjs | scripts/materialize.mjs) ;;
               scripts/security-regressions.cjs | scripts/smoke.sh | scripts/sync-nitro-ui-version.mjs) ;;
@@ -99,6 +99,12 @@ jobs:
 
       - name: Run JS regression tests
         run: yarn test
+
+      - name: Test the example server
+        working-directory: example-server
+        run: |
+          yarn install --immutable
+          yarn test
 
   # 2.x keeps the 1.x public API: compare with main on every push and pull request.
   public-api:

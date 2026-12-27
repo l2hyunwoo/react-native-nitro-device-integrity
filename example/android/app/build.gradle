@@ -82,7 +82,7 @@ android {
         applicationId "nitrodeviceintegrity.demo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode((findProperty('demoVersionCode') ?: '1').toInteger())
         versionName "1.0"
     }
     signingConfigs {
