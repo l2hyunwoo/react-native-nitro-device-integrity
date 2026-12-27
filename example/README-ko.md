@@ -4,13 +4,14 @@
 
 선택적으로 설치하는 하드웨어 기반 device attestation 패키지 [`react-native-nitro-device-integrity`](../package/README-ko.md)의 예제입니다. Android는 Play Integrity, iOS는 App Attest + DeviceCheck를 사용합니다.
 
-앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. 발급한 토큰은 서버에서 검증해야 합니다. [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/guide/server-verification)의 서버 검증 안내를 참고하세요.
+앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. _With a server_ 영역은 토큰을 검증하는 [`example-server`](../example-server/README-ko.md)로 요청을 보냅니다. [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/guide/server-verification)의 서버 검증 안내를 참고하세요.
 
 ## 표시하는 기능
 
 - 현재 기기의 `providerType` / `isSupported`
 - **Android**: Cloud 프로젝트 번호 입력 → _Prepare provider_ → _Request integrity token_(Play Integrity Standard)
 - **iOS**: _Generate key_ → _Attest key_ → _Generate assertion_(App Attest), 별도 _DeviceCheck token_ 버튼
+- **With a server**: `error.action`과 서버 응답에 따라 동작하는 보호된 요청(`src/protectedRequest.ts`)과 실기기 확인
 - 기기나 설정이 지원 조건을 충족하지 않을 때의 오류(iOS 시뮬레이터 등)
 
 `clientDataHash` / `requestHash`는 자체 SHA-256 구현(`src/utils/hash.ts`)으로 앱 안에서 계산합니다. 네이티브 암호화 의존성은 없습니다.

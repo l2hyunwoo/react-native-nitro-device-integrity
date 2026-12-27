@@ -10,6 +10,7 @@
 
 - `package/`: `react-native-nitro-device-integrity` 라이브러리
 - `example/`: Integrity Demo 앱. 로컬 라이브러리를 사용합니다.
+- `example-server/`: 데모 앱의 토큰을 검증하는 예제 서버. `yarn.lock`을 따로 사용합니다.
 - `docs/`: [문서 사이트](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/). `yarn.lock`을 따로 사용합니다.
 
 Node.js는 [`.nvmrc`](./.nvmrc)의 버전을 사용합니다. 저장소 루트에서 의존성을 설치합니다.
@@ -38,9 +39,10 @@ yarn prepare
 | --- | --- | --- |
 | `yarn lint` | oxlint | workspace 의존성 |
 | `yarn typecheck` | TypeScript | workspace 의존성 |
-| `yarn test` | 네이티브 오류 코드, Android 런타임 의존성, Expo plugin 멱등성, 데모 SHA-256 벡터, 오래된 키 결과 | workspace 의존성 |
+| `yarn test` | 네이티브 오류 코드와 action, Android 런타임 의존성, Expo plugin 멱등성, 데모 SHA-256 벡터, 오래된 키 결과 | workspace 의존성 |
 | `yarn test:android` | provider 갱신 경쟁, 재시도 한도, 잘못된 프로젝트 번호 | JDK 17과 데모의 Android SDK 설정 |
 | `yarn test:ios` | Base64 디코딩과 32바이트 해시 검증 | macOS와 Foundation이 있는 Xcode `swiftc` |
+| `example-server/`에서 `yarn test` | 서버 검증과 데모 앱의 요청 흐름 | `example-server/`에서 `yarn install` |
 | `yarn test:security` | 패치한 간접 의존성([`.yarn/patches`](.yarn/patches/README.md)) | workspace 의존성 |
 
 Android 테스트는 `package/android/src/test`에 있고, 데모의 Gradle 프로젝트에서 JUnit과 Google SDK mock으로 실행합니다. iOS 테스트는 실제 Swift 코드를 작은 플랫폼 대역과 함께 컴파일합니다. 두 테스트 모두 Google·Apple 서버를 호출하지 않습니다.

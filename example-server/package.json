@@ -1,0 +1,21 @@
+{
+  "name": "react-native-nitro-device-integrity-example-server",
+  "version": "0.0.0",
+  "description": "Example server that verifies Play Integrity tokens and App Attest results",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "google-auth-library": "11.4.1",
+    "node-app-attest": "2.2.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "cbor2": "2.4.2"
+  }
+}

@@ -17,7 +17,7 @@ const integrity = createDeviceIntegrity();
 | [Play Integrity](/ko/api/play-integrity) | `prepareStandardProvider()`, `requestIntegrityToken()`, `requestClassicIntegrityToken()` |
 | [App Attest](/ko/api/app-attest) | `generateKey()`, `attestKey()`, `generateAssertion()` |
 | [DeviceCheck](/ko/api/device-check) | `getDeviceCheckToken()` |
-| [오류](/ko/api/errors) | `error.code` |
+| [오류](/ko/api/errors) | `isIntegrityError()`, `error.action`, `error.code` |
 
 ## 사용 가능 여부 {#availability}
 
