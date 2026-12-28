@@ -27,7 +27,7 @@ An attestation is Apple's proof that a key belongs to your real app. An assertio
 
 ## The flow of a protected request
 
-1. The app gets a one-time value (challenge) from your server, or hashes the request. Each API needs one or both.
+1. The app gets a one-time value (challenge) from your server, or hashes the request. Play Integrity and App Attest need one or both. DeviceCheck needs neither.
 2. The app calls this library and gets a result that only your server can check.
 3. The app sends the result and the request to your server.
 4. Your server verifies the result and decides whether to accept the request.

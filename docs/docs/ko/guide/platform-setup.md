@@ -13,7 +13,9 @@ translationOf: guide/platform-setup.md
 3. 연결한 Google Cloud 프로젝트의 **프로젝트 번호**를 복사하세요. 숫자로만 된 값이며 프로젝트 ID가 아닙니다. 이 번호를 `prepareStandardProvider`나 `requestClassicIntegrityToken`에 문자열로 넘깁니다.
 4. 같은 Google Cloud 프로젝트에 서비스 계정을 만드세요. 서버가 Google에 토큰 해독을 요청할 때 씁니다. [만드는 순서](/ko/guide/server-verification#create-a-service-account)를 참고하세요.
 
-Google Play에 올리지 않는 앱이라면 1번과 2번 대신 [Google Cloud 콘솔](https://console.cloud.google.com/marketplace/product/google/playintegrity.googleapis.com)에서 Play Integrity API를 켜세요. 메뉴 이름은 Google의 [설정 안내](https://developer.android.com/google/play/integrity/setup)를 따랐습니다.
+Google Play에 올리지 않는 앱이라면 1번과 2번 대신 [Google Cloud 콘솔](https://console.cloud.google.com/marketplace/product/google/playintegrity.googleapis.com)에서 Play Integrity API를 켜고, 3번과 4번에서 그 프로젝트를 쓰세요. 서버에서 [앱 판정을 확인하는 조건](/ko/guide/server-verification#outside-google-play)도 따로 정해야 합니다.
+
+메뉴 이름은 Google의 [설정 안내](https://developer.android.com/google/play/integrity/setup)를 따랐습니다.
 
 ## iOS(App Attest / DeviceCheck) {#ios-app-attest--devicecheck}
 

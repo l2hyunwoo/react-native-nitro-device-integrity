@@ -4,7 +4,7 @@ translationOf: guide/server-verification.md
 
 # 서버에서 검증하기
 
-이 라이브러리는 토큰을 받는 데까지만 돕습니다. 요청을 믿기 전에 서버에서 토큰을 검증해야 합니다. 변조된 앱은 결과를 속일 수 있으니 앱 안에서 검증하지 말고, 이 쪽에서 만드는 키도 앱에 넣지 마세요.
+이 라이브러리는 토큰을 받는 데까지만 돕습니다. 요청을 믿기 전에 서버에서 토큰을 검증해야 합니다. 변조된 앱은 결과를 속일 수 있으니 앱 안에서 검증하지 말고, 이 페이지에서 만드는 키도 앱에 넣지 마세요.
 
 예제는 Node.js 24 이상에서 실행합니다. Google의 [`google-auth-library`](https://github.com/googleapis/google-cloud-node-core/tree/main/packages/google-auth-library-nodejs)와 커뮤니티 라이브러리인 [`node-app-attest`](https://github.com/uebelack/node-app-attest)를 씁니다.
 
@@ -18,9 +18,9 @@ npm install google-auth-library node-app-attest
 
 ### 서비스 계정 만들기 {#create-a-service-account}
 
-Google에 토큰 해독을 요청하려면 앱에 연결한 Google Cloud 프로젝트의 서비스 계정이 있어야 합니다.
+Google에 토큰 해독을 요청하려면 앱에서 쓰는 Google Cloud 프로젝트의 서비스 계정이 있어야 합니다.
 
-1. Google Cloud 콘솔에서 [서비스 계정 만들기](https://console.cloud.google.com/iam-admin/serviceaccounts/create)를 열고, [Google 설정](/ko/guide/platform-setup#android-play-integrity)에서 연결한 프로젝트를 고르세요.
+1. Google Cloud 콘솔에서 [서비스 계정 만들기](https://console.cloud.google.com/iam-admin/serviceaccounts/create)를 열고, [Google 설정](/ko/guide/platform-setup#android-play-integrity)에서 연결한 프로젝트를 고르세요. Google Play에 올리지 않는 앱이라면 Play Integrity API를 켠 프로젝트를 고르세요.
 2. 이름을 적고 **완료**를 누르세요. 자세한 순서는 Google의 [서비스 계정 만들기](https://docs.cloud.google.com/iam/docs/service-accounts-create)에 있습니다.
 3. 서버가 이 계정을 쓰게 하세요.
    - 서버를 Google Cloud에서 실행한다면 그 서비스에 [서비스 계정을 연결](https://docs.cloud.google.com/docs/authentication/set-up-adc-attached-service-account)하세요. 키 파일은 필요 없습니다.
@@ -101,6 +101,10 @@ export async function isTrustedRequest({ token, request }) {
 
 Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UNRECOGNIZED_VERSION`이 나옵니다. 개발 빌드에서도 이렇게 나올 수 있습니다. 실제 판정을 확인하려면 앱을 테스트 트랙에 올리고 Google Play에서 설치하세요. Play Console에서 [테스트 계정이 받을 판정을 직접 고를](https://developer.android.com/google/play/integrity/additional-tools) 수도 있습니다.
 
+### Google Play에 올리지 않는 앱이라면 {#outside-google-play}
+
+`PLAY_RECOGNIZED`는 Google Play에서 배포한 버전과 맞는다는 뜻이므로, 다른 방법으로만 배포하는 앱에서는 기대하지 마세요. 앱 판정을 확인하는 조건을 빼 버리지 말고 따로 정해야 합니다. 판정이 `UNEVALUATED`가 아니면 `appIntegrity`에 `packageName`, `certificateSha256Digest`, `versionCode`도 들어 있습니다. 이 값을 직접 배포한 앱의 값과 비교하세요.
+
 다른 필드는 [Play Integrity 판정](https://developer.android.com/google/play/integrity/verdicts)에 있습니다.
 
 ## App Attest(iOS) {#app-attest-ios}
@@ -109,21 +113,31 @@ Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UN
 
 1. **앱이 키를 등록할 때** attestation을 검증합니다.
    - 인증서가 Apple의 App Attest 루트 인증서로 이어져야 합니다.
-   - 서버가 발급한 challenge가 들어 있어야 합니다. challenge는 한 번만 받아들이세요.
+   - 서버가 이 사용자에게 키 등록용으로 발급한 challenge가 들어 있어야 합니다. challenge는 한 번만 받아들이세요.
    - `keyId`가 가리키는 키이고 내 App ID의 키여야 합니다.
    - 카운터가 `0`이어야 합니다.
    - 환경(`aaguid`)이 개발과 프로덕션 가운데 서버가 받기로 한 쪽이어야 합니다.
+   - validation category(`apple_validation_category_01`)가 허용하기로 한 값이어야 합니다. 앱을 어떻게 배포했는지 나타내는 값으로, `2`는 TestFlight, `3`은 개발용 서명, `4`는 App Store입니다.
+   - 앱 버전(`apple_bundle_version_01`)이 허용하기로 한 값이어야 합니다.
 
-   모두 맞으면 공개 키와 카운터를 사용자와 기기별로 저장하세요. 이미 등록한 키는 거절하세요.
+   모두 맞으면 공개 키와 카운터를 사용자와 기기별로 저장하세요. 이미 등록한 키는 거절하세요. 나중에 [부정 사용 위험을 평가](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)하려면 attestation에 든 영수증(`receipt`)도 이때 검증하고 저장하세요.
 2. **요청을 받을 때마다** assertion을 검증합니다.
-   - 서명이 받은 `clientData` 그대로와 저장한 공개 키에 맞아야 합니다.
+   - 받은 `clientData`를 그대로 써서, 저장한 공개 키로 서명을 확인해야 합니다.
    - App ID가 내 앱의 것이어야 합니다.
-   - `clientData` 안의 challenge가 서버에서 발급했고 아직 쓰지 않은 값이어야 합니다.
+   - `clientData` 안의 challenge가 서버에서 이 사용자에게 요청용으로 발급했고 아직 쓰지 않은 값이어야 합니다.
    - 카운터가 저장한 값보다 커야 합니다. 새 카운터를 저장하세요.
+   - validation category와 앱 버전이 허용하기로 한 값이어야 합니다.
 
-challenge와 저장한 키를 뺀 나머지는 `node-app-attest`가 확인합니다. 다음 함수는 쓰는 데이터베이스에 맞춰 직접 만듭니다.
+`node-app-attest` 2.2.0이 대부분을 확인하지만 다음은 직접 챙겨야 합니다.
 
-- `takeChallenge`는 서버가 발급한 challenge를 처음 받았을 때만, 그것도 만료되기 전에만 `true`를 돌려줍니다.
+- **등록할 때의 category와 앱 버전:** `verifyAttestation`에 `authenticatorExtensions`를 넘기세요. `allowedValidationCategories`와 `allowedBundleVersions`에 없는 값은 거절하지만, 이 값이 아예 없는 attestation은 통과합니다. 이것까지 거절하려면 `required: true`를 더하세요. 두 값을 보내지 않는 기기는 등록할 수 없게 되니, 지원하는 기기가 모두 값을 보내는지 먼저 확인하세요.
+- **요청마다의 category와 앱 버전:** `verifyAssertion`은 이 값을 확인하지 않습니다. 필요하다면 assertion의 authenticator data에서 값을 직접 읽어 확인하세요.
+- **영수증:** `verifyAttestation`은 `receipt`를 돌려주지만 검증하지는 않습니다. 저장하기 전에 [Apple의 순서](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)대로 검증하세요.
+- **challenge와 저장한 키:** 라이브러리는 아무것도 저장하지 않습니다.
+
+다음 함수는 쓰는 데이터베이스에 맞춰 직접 만듭니다.
+
+- `takeChallenge`는 서버가 이 사용자에게 이 용도로 발급한 challenge일 때만, 만료되기 전에 한 번만 `true`를 돌려줍니다. 용도는 `register`(등록)와 `request`(요청)입니다. 등록용 challenge의 유효 시간은 앱이 [재시도하는 기간](/ko/guide/app-attest#register-a-key-once)보다 길게 두세요.
 - `saveKey`는 키를 저장하고, 이미 등록한 키라면 오류를 던집니다.
 - `findKey`는 이 사용자의 저장된 키를 돌려줍니다.
 - `saveSignCount`는 새 카운터가 저장된 값보다 클 때만 저장하고, 크지 않으면 오류를 던집니다.
@@ -138,13 +152,18 @@ const app = {
 
 // 키마다 한 번 호출합니다.
 export async function registerKey({ userId, keyId, attestation, challenge }) {
-  if (!(await takeChallenge(challenge))) throw new Error('Bad challenge');
+  if (!(await takeChallenge({ userId, purpose: 'register', challenge }))) {
+    throw new Error('Bad challenge');
+  }
   const { publicKey } = verifyAttestation({
     ...app,
     keyId,
     challenge,
     attestation: Buffer.from(attestation, 'base64'),
     allowDevelopmentEnvironment: false, // 시험용 서버에서만 true
+    authenticatorExtensions: {
+      allowedValidationCategories: [2, 4], // TestFlight와 App Store
+    },
   });
   await saveKey({ userId, keyId, publicKey, signCount: 0 });
 }
@@ -154,7 +173,9 @@ export async function verifyRequest({ userId, keyId, assertion, clientData }) {
   const key = await findKey({ userId, keyId });
   if (!key) throw new Error('Unknown key');
   const { challenge, payload } = JSON.parse(clientData);
-  if (!(await takeChallenge(challenge))) throw new Error('Bad challenge');
+  if (!(await takeChallenge({ userId, purpose: 'request', challenge }))) {
+    throw new Error('Bad challenge');
+  }
   const { signCount } = verifyAssertion({
     ...app,
     assertion: Buffer.from(assertion, 'base64'),
@@ -169,15 +190,17 @@ export async function verifyRequest({ userId, keyId, assertion, clientData }) {
 
 `userId`는 요청 본문이 아니라 서버의 로그인 세션에서 가져오세요. 함수가 오류를 던지면 요청을 거절하세요.
 
-Xcode에서 설치한 앱은 기본으로 개발 환경을 쓰므로, 프로덕션 키만 받는 서버는 이 앱의 키를 거절합니다. `allowDevelopmentEnvironment: true`로 설정한 시험용 서버를 따로 두고 두 환경의 키를 섞지 마세요.
+Xcode에서 설치한 앱은 기본으로 개발 환경을 쓰므로, 프로덕션 키만 받는 서버는 이 앱의 키를 거절합니다. `allowDevelopmentEnvironment: true`로 설정하고 category `3`도 허용한 시험용 서버를 따로 두고, 두 환경의 키를 섞지 마세요.
 
-Apple은 앱 버전을 확인하는 방법과 영수증(receipt)으로 부정 사용 위험을 평가하는 방법도 안내합니다. 확인할 것 전체는 [서버에 연결하는 앱 검증](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server)에 있습니다.
+확인할 것 전체는 [서버에 연결하는 앱 검증](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server)에 있습니다.
 
 ## DeviceCheck(iOS) {#devicecheck-ios}
 
 Apple은 기기마다 2비트와 그 값이 마지막으로 바뀐 달을 보관합니다. 비트의 뜻은 직접 정합니다. 예를 들어 "이 기기는 무료 체험을 이미 썼다"를 표시할 수 있습니다. 서버는 [`getDeviceCheckToken()`](/ko/api/device-check)으로 받은 토큰을 Apple에 보내 비트를 읽거나 바꿉니다.
 
 DeviceCheck 토큰에는 요청 내용이 들어 있지 않습니다. 요청 내용을 보호하려면 App Attest를 쓰세요.
+
+토큰은 한 번만 쓰세요. 비트를 읽을 때와 바꿀 때처럼 Apple을 호출할 때마다 앱에서 새 토큰을 받아야 합니다. 실패한 호출을 재시도할 때만 같은 토큰을 다시 보내도 됩니다.
 
 ### DeviceCheck 키 만들기 {#create-a-devicecheck-key}
 
@@ -239,8 +262,23 @@ export function callDeviceCheck(path, deviceToken, bits = {}) {
     }),
   });
 }
+
+export async function readBits(deviceToken) {
+  const response = await callDeviceCheck('query_two_bits', deviceToken);
+  const text = await response.text();
+  if (response.status !== 200) {
+    throw new Error(`DeviceCheck returned ${response.status}: ${text}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null; // 이 기기에 저장된 비트가 없습니다
+  }
+}
 ```
 
-`await callDeviceCheck('update_two_bits', token, { bit0: true })`를 호출하면 첫 비트를 켭니다. 상태 코드가 `200`이 아니면 호출이 실패한 것입니다. 이 기기에 저장된 비트가 없을 때도 Apple은 `200`과 `Bit State Not Found`로 답하므로, 응답을 JSON으로 읽기 전에 내용을 확인하세요.
+`await callDeviceCheck('update_two_bits', token, { bit0: true })`를 호출하면 첫 비트를 켭니다. 상태 코드가 `200`이 아니면 호출이 실패한 것입니다.
+
+이 기기에 저장된 비트가 없으면 `readBits`는 `null`을 돌려줍니다. 이때도 Apple은 `200`으로 답하지만 JSON을 보내지 않습니다. 응답의 문구를 비교하지 말고, 상태 코드가 `200`일 때만 JSON으로 읽지 못한 응답을 저장된 비트가 없는 것으로 다루세요.
 
 모든 필드와 상태 코드는 Apple의 [기기별 데이터 읽고 바꾸기](https://developer.apple.com/documentation/devicecheck/accessing-and-modifying-per-device-data)에 있습니다.

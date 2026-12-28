@@ -12,7 +12,7 @@ import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';
 const integrity = createDeviceIntegrity();
 
 if (integrity.providerType === 'appAttest') {
-  const challenge = await fetchChallengeFromYourServer(); // one-time
+  const challenge = await fetchChallengeFromYourServer('register');
   const keyId = await integrity.generateKey();
   const attestation = await integrity.attestKey(
     keyId,
@@ -25,18 +25,20 @@ if (integrity.providerType === 'appAttest') {
 
 You write these functions:
 
-- `fetchChallengeFromYourServer` returns a new random value of at least 16 bytes that your server accepts only once.
+- `fetchChallengeFromYourServer` returns a new random value of at least 16 bytes. Your server accepts it only once, only from this user, and only for the purpose that you pass: `register` for a new key, or `request` for a signed request.
 - `base64Sha256` returns the SHA-256 digest of a text as base64. See [an example](/guide/play-integrity#hash-function).
 - `postToYourServer` sends the data to your server, and throws an error if your server refuses it.
 - `saveKeyId` stores the `keyId` for the current user, for example in the Keychain. The library does not store it, and you cannot use the key without it.
 
-If `attestKey` fails with `SERVER_UNAVAILABLE`, try again later with the same `keyId` and the same hash. After any other error from Apple, discard the `keyId` and start with a new key.
+If `attestKey` fails with `SERVER_UNAVAILABLE`, try again later with the same `keyId` and the same hash. Keep the `keyId` and the challenge while you retry, and make the `register` challenge valid for longer than your app keeps retrying.
+
+After any other error from Apple, or if your server refuses the attestation, discard the `keyId` and start with a new key and a new challenge.
 
 ## Sign each request
 
 ```typescript
 const keyId = await loadKeyId(); // the value from saveKeyId
-const challenge = await fetchChallengeFromYourServer(); // new for each request
+const challenge = await fetchChallengeFromYourServer('request');
 const clientData = JSON.stringify({ challenge, payload });
 const assertion = await integrity.generateAssertion(
   keyId,
@@ -47,7 +49,7 @@ await postToYourServer({ keyId, assertion, clientData });
 
 `payload` is the content of your request. `loadKeyId` is your function that reads the stored `keyId`.
 
-Send the same `clientData` string that you hashed. The server needs the same bytes to check the signature. It also compares the challenge inside with the one it issued for this request.
+Get a new challenge for each request. Send the same `clientData` string that you hashed. The server needs the same bytes to check the signature. It also compares the challenge inside with the one it issued for this request.
 
 If a call fails with `INVALID_KEY`, generate and register a new key.
 

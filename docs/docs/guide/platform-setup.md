@@ -9,7 +9,9 @@ You get tokens only after you set up your developer accounts and your app. The l
 3. Copy the **project number** of that Google Cloud project. It has only digits and is not the project ID. Pass it as a string to `prepareStandardProvider` or `requestClassicIntegrityToken`.
 4. Create a service account in the same Google Cloud project. Your server uses it to ask Google to decode the tokens. See [the steps](/guide/server-verification#create-a-service-account).
 
-If your app is not on Google Play, turn on the Play Integrity API in the [Google Cloud console](https://console.cloud.google.com/marketplace/product/google/playintegrity.googleapis.com) instead of steps 1 and 2. The menu names are from Google's [setup guide](https://developer.android.com/google/play/integrity/setup).
+If your app is not on Google Play, turn on the Play Integrity API in the [Google Cloud console](https://console.cloud.google.com/marketplace/product/google/playintegrity.googleapis.com) instead of steps 1 and 2, and use that project in steps 3 and 4. You also need [your own condition for the app verdict](/guide/server-verification#outside-google-play) on your server.
+
+The menu names are from Google's [setup guide](https://developer.android.com/google/play/integrity/setup).
 
 ## iOS (App Attest / DeviceCheck)
 
