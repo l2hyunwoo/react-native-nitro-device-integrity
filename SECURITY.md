@@ -4,7 +4,7 @@
 
 | Package | Version | Supported |
 | --- | --- | --- |
-| `react-native-nitro-device-integrity` | Latest 0.1.x (stable) | Yes |
+| `react-native-nitro-device-integrity` | Latest 0.2.x (stable) | Yes |
 | `@nitro-device-integrity/react-native`, `@nitro-device-integrity/nitro-ui` | Latest 2.0.0 prerelease (`next` tag) | Yes |
 | Any package | Older versions | No |
 

@@ -1,6 +1,6 @@
 # Protect a Request on iOS
 
-App Attest registers one key per installation, then signs each request with it. Use a physical device, and first finish the [Apple setup](/guide/platform-setup#ios-app-attest--devicecheck).
+App Attest registers a key, then signs each request with it. Use a separate key for each user account on a device, and register a new key after a reinstall. Use a physical device, and first finish the [Apple setup](/guide/platform-setup#ios-app-attest--devicecheck).
 
 ## Register a key once
 
