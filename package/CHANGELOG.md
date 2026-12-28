@@ -1,5 +1,19 @@
 # react-native-nitro-device-integrity
 
+## 0.3.0
+
+### Minor Changes
+
+- 1fe9781: Add `npx react-native-nitro-device-integrity check`, which finds missing App Attest setup and results that no server verifies, and a skill for coding agents.
+- fee6200: Every rejected error now tells what to do next. `error.action` is `retry`, `prepare-provider`, `new-key`, `ask-user`, `fix-integration`, `stop`, or `unknown`. `error.reason` names the cause, `error.hint` explains it to developers, and `error.retryDelaysMs` lists the waits for `retry`. The new `isIntegrityError()` function gives a caught error these types.
+
+### Patch Changes
+
+- 91f4ffb: Explain installation, account setup, and server verification more clearly in the README.
+- 95050ae: Android builds of apps that use this package no longer download the ktlint Gradle plugin.
+- 7c59a4a: The device tests in this repository now use only the simulator or device that you name. The package code did not change.
+- 5969bbf: Say in the npm description and keywords what the package does.
+
 ## 0.2.2
 
 ### Patch Changes
