@@ -97,15 +97,15 @@ export async function isTrustedRequest({ token, request }) {
 
 토큰은 한 번만 해독하세요. 같은 토큰을 되풀이해서 해독하면 Google이 판정을 비웁니다. 두 번 실행되면 절대 안 되는 작업이라면 서버가 발급한 일회용 값도 `request`에 넣고, 서버에서 그 값을 한 번만 받아들이세요.
 
+다른 필드는 [Play Integrity 판정](https://developer.android.com/google/play/integrity/verdicts)에 있습니다.
+
 ### Google Play에서 받은 앱으로 시험하기 {#test-with-a-build-from-google-play}
 
 Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UNRECOGNIZED_VERSION`이 나옵니다. 개발 빌드에서도 이렇게 나올 수 있습니다. 실제 판정을 확인하려면 앱을 테스트 트랙에 올리고 Google Play에서 설치하세요. Play Console에서 [테스트 계정이 받을 판정을 직접 고를](https://developer.android.com/google/play/integrity/additional-tools) 수도 있습니다.
 
 ### Google Play에 올리지 않는 앱이라면 {#outside-google-play}
 
-`PLAY_RECOGNIZED`는 Google Play에서 배포한 버전과 맞는다는 뜻이므로, 다른 방법으로만 배포하는 앱에서는 기대하지 마세요. 앱 판정을 확인하는 조건을 빼 버리지 말고 따로 정해야 합니다. 판정이 `UNEVALUATED`가 아니면 `appIntegrity`에 `packageName`, `certificateSha256Digest`, `versionCode`도 들어 있습니다. 이 값을 직접 배포한 앱의 값과 비교하세요.
-
-다른 필드는 [Play Integrity 판정](https://developer.android.com/google/play/integrity/verdicts)에 있습니다.
+`PLAY_RECOGNIZED`는 Google Play에서 배포한 버전과 맞는다는 뜻이므로, 다른 방법으로만 배포하는 앱에서는 기대하지 마세요. 앱 판정을 확인하는 조건을 빼 버리지 말고 따로 정해야 합니다. 판정이 `UNEVALUATED`가 아니면 `appIntegrity`에 `packageName`, `certificateSha256Digest`, `versionCode`도 들어 있습니다. 이 값을 직접 배포한 앱의 값과 비교하세요. 인증서 값은 16진수가 아니라 URL-safe base64로 된 목록입니다. 판정이 `UNEVALUATED`이면 비교할 값이 없으니 요청을 거절하세요.
 
 ## App Attest(iOS) {#app-attest-ios}
 
@@ -117,7 +117,7 @@ Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UN
    - `keyId`가 가리키는 키이고 내 App ID의 키여야 합니다.
    - 카운터가 `0`이어야 합니다.
    - 환경(`aaguid`)이 개발과 프로덕션 가운데 서버가 받기로 한 쪽이어야 합니다.
-   - validation category(`apple_validation_category_01`)가 허용하기로 한 값이어야 합니다. 앱을 어떻게 배포했는지 나타내는 값으로, `2`는 TestFlight, `3`은 개발용 서명, `4`는 App Store입니다.
+   - validation category(`apple_validation_category_01`)가 허용하기로 한 값이어야 합니다. 앱을 어떻게 배포했는지 나타내는 값으로, `2`는 TestFlight, `3`은 개발용 서명, `4`는 App Store, `5`는 Enterprise나 ad hoc 배포입니다.
    - 앱 버전(`apple_bundle_version_01`)이 허용하기로 한 값이어야 합니다.
 
    모두 맞으면 공개 키와 카운터를 사용자와 기기별로 저장하세요. 이미 등록한 키는 거절하세요. 나중에 [부정 사용 위험을 평가](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)하려면 attestation에 든 영수증(`receipt`)도 이때 검증하고 저장하세요.
@@ -130,7 +130,7 @@ Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UN
 
 `node-app-attest` 2.2.0이 대부분을 확인하지만 다음은 직접 챙겨야 합니다.
 
-- **등록할 때의 category와 앱 버전:** `verifyAttestation`에 `authenticatorExtensions`를 넘기세요. `allowedValidationCategories`와 `allowedBundleVersions`에 없는 값은 거절하지만, 이 값이 아예 없는 attestation은 통과합니다. 이것까지 거절하려면 `required: true`를 더하세요. 두 값을 보내지 않는 기기는 등록할 수 없게 되니, 지원하는 기기가 모두 값을 보내는지 먼저 확인하세요.
+- **등록할 때의 category와 앱 버전:** `verifyAttestation`에 `authenticatorExtensions`를 넘기세요. `allowedValidationCategories`와 `allowedBundleVersions`에 없는 값은 거절하지만, 이 값이 아예 없는 attestation은 통과합니다. 이것까지 거절하려면 `required: true`를 더하세요. 두 값을 보내지 않는 기기는 등록할 수 없게 되니, 지원하는 기기가 모두 값을 보내는지 먼저 확인하세요. Enterprise나 ad hoc으로 배포하는 앱이라면 category `5`도 허용하세요. `allowedBundleVersions`를 넣기 전에는 실제 빌드로 등록해 `verifyAttestation`이 돌려주는 `bundleVersion`을 확인하고, 새 버전을 낼 때마다 목록을 갱신하세요.
 - **요청마다의 category와 앱 버전:** `verifyAssertion`은 이 값을 확인하지 않습니다. 필요하다면 assertion의 authenticator data에서 값을 직접 읽어 확인하세요.
 - **영수증:** `verifyAttestation`은 `receipt`를 돌려주지만 검증하지는 않습니다. 저장하기 전에 [Apple의 순서](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)대로 검증하세요.
 - **challenge와 저장한 키:** 라이브러리는 아무것도 저장하지 않습니다.
