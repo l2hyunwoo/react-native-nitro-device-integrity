@@ -9,6 +9,8 @@ export const siteUrl =
 /** Folders, relative to this project. */
 export const content = 'docs';
 export const output = 'doc_build';
+/** The package whose version the AI exports name. */
+export const manifest = '../package/package.json';
 export const anchor = { slugify: (text: string) => slug(text) };
 /** True on the branch that builds the docs for the next major version. */
 export const prerelease = false;
