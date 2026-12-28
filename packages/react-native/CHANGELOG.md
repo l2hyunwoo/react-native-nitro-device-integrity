@@ -1,5 +1,18 @@
 # react-native-nitro-device-integrity
 
+## 2.0.0-next.4
+
+### Minor Changes
+
+- 5fcb728: Add `npx -p @nitro-device-integrity/react-native nitro-device-integrity check`, which finds missing App Attest setup and results that no server verifies, and a skill for coding agents.
+- 5e77ca4: Every rejected error now tells what to do next. `error.action` is `retry`, `prepare-provider`, `new-key`, `ask-user`, `fix-integration`, `stop`, or `unknown`. `error.reason` names the cause, `error.hint` explains it to developers, and `error.retryDelaysMs` lists the waits for `retry`. The new `isIntegrityError()` function gives a caught error these types.
+
+### Patch Changes
+
+- 0209dc1: Explain installation, account setup, and server verification more clearly in the READMEs, and give the NitroUI package its own README.
+- 1d86a54: The device tests in this repository now use only the simulator or device that you name. The package code did not change.
+- 6876d91: Say in the npm description and keywords what the package does.
+
 ## 2.0.0-next.3
 
 ### Patch Changes
