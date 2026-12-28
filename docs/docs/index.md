@@ -4,7 +4,10 @@ title: Device attestation for React Native
 home:
   title: "Don't trust.\nAttest. 🛡️"
   lead: Get Play Integrity, App Attest, and DeviceCheck tokens in React Native. The library issues tokens on the device, and your server verifies them.
-  install: npm install @nitro-device-integrity/react-native@next
+  install: |-
+    npm install @nitro-device-integrity/react-native@next \
+      react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 \
+      nitro-core@1.0.0-nightly.145.g8bde43445887
   mascot: { width: 334, height: 900 }
   actions:
     - { text: Install the library, link: /guide/installation }

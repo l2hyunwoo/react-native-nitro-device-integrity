@@ -11,8 +11,9 @@ prepareStandardProvider(cloudProjectNumber: string): Promise<void>
 ```
 
 Warms up the Play Integrity **Standard** token provider. Call once per session;
-the provider is cached natively. `cloudProjectNumber` is passed as a string to
-avoid JS number-precision loss.
+the provider is cached natively for this object only, so
+[share one object](/guide/play-integrity#prepare-the-provider-once).
+`cloudProjectNumber` is passed as a string to avoid JS number-precision loss.
 
 `error.code` is `CLOUD_PROJECT_NUMBER_IS_INVALID` for invalid project
 numbers or `STANDARD_INTEGRITY_ERROR_<numeric code>` for SDK failures. For
