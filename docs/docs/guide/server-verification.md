@@ -93,15 +93,15 @@ If `isTrustedRequest` throws an error, your server could not check the token, so
 
 Decode each token only once. Google clears the verdicts when you decode the same token repeatedly. If an action must never run twice, also put a one-time value from your server in `request`, and accept that value only once.
 
+For the other fields, see [Play Integrity verdicts](https://developer.android.com/google/play/integrity/verdicts).
+
 ### Test with a build from Google Play
 
 A build that does not match Google Play's records gets `UNRECOGNIZED_VERSION` instead of `PLAY_RECOGNIZED`. This can happen with a development build. To check the real verdict, upload the app to a testing track, and install it from Google Play. You can also [choose the verdicts for test accounts](https://developer.android.com/google/play/integrity/additional-tools) in the Play Console.
 
 ### If your app is not on Google Play {#outside-google-play}
 
-`PLAY_RECOGNIZED` means that the app matches a version from Google Play, so do not expect it for an app that you distribute only in other ways. Decide on your own condition for the app verdict, and do not just remove the check. Unless the verdict is `UNEVALUATED`, `appIntegrity` also has `packageName`, `certificateSha256Digest`, and `versionCode`. Compare them with the values of your own release.
-
-For the other fields, see [Play Integrity verdicts](https://developer.android.com/google/play/integrity/verdicts).
+`PLAY_RECOGNIZED` means that the app matches a version from Google Play, so do not expect it for an app that you distribute only in other ways. Decide on your own condition for the app verdict, and do not just remove the check. Unless the verdict is `UNEVALUATED`, `appIntegrity` also has `packageName`, `certificateSha256Digest`, and `versionCode`. Compare them with the values of your own release. The certificate digests are a list in URL-safe base64, not hexadecimal. If the verdict is `UNEVALUATED`, there is nothing to compare, so refuse the request.
 
 ## App Attest (iOS)
 
@@ -113,7 +113,7 @@ Your server checks each key once, then checks the signature of every request. Us
    - The key is the one that `keyId` names, and it belongs to your App ID.
    - The counter is `0`.
    - The environment (`aaguid`) is the one that your server accepts, development or production.
-   - The validation category (`apple_validation_category_01`) is one that you accept. It says how the app was distributed, for example `2` for TestFlight, `3` for development signing, and `4` for the App Store.
+   - The validation category (`apple_validation_category_01`) is one that you accept. It says how the app was distributed, for example `2` for TestFlight, `3` for development signing, `4` for the App Store, and `5` for enterprise or ad hoc distribution.
    - The app version (`apple_bundle_version_01`) is one that you accept.
 
    Then store the public key and the counter for this user and device. Refuse a key that is already registered. If you may want to [assess fraud risk](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) later, also verify and store the `receipt` from the attestation now.
@@ -126,7 +126,7 @@ Your server checks each key once, then checks the signature of every request. Us
 
 `node-app-attest` 2.2.0 does most of these checks, but some are up to you:
 
-- **Category and version at registration.** Set `authenticatorExtensions` in `verifyAttestation`. `allowedValidationCategories` and `allowedBundleVersions` refuse other values, but an attestation without these values still passes. To refuse that too, add `required: true`. First make sure that all devices you support send both values, because the others can no longer register.
+- **Category and version at registration.** Set `authenticatorExtensions` in `verifyAttestation`. `allowedValidationCategories` and `allowedBundleVersions` refuse other values, but an attestation without these values still passes. To refuse that too, add `required: true`. First make sure that all devices you support send both values, because the others can no longer register. If you distribute your app with enterprise or ad hoc signing, also allow category `5`. Before you set `allowedBundleVersions`, look at the `bundleVersion` that `verifyAttestation` returns for a real build, and update the list with every release.
 - **Category and version for each request.** `verifyAssertion` does not check them. If you need this check, read the values from the authenticator data of the assertion yourself.
 - **Receipt.** `verifyAttestation` returns the `receipt` but does not verify it. Follow [Apple's steps](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) before you store it.
 - **Challenges and stored keys.** The library does not store anything.
