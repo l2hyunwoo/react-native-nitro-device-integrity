@@ -133,7 +133,7 @@ Your server checks each key once, then checks the signature of every request. Us
 
 Write these functions for your database:
 
-- `takeChallenge` returns `true` only if your server issued this challenge to this user for this purpose, and only once before the challenge expires. The purpose is `register` or `request`. Make a `register` challenge last longer than your app [keeps retrying](/guide/app-attest#register-a-key-once).
+- `takeChallenge` returns `true` only if your server issued this challenge to this user for this purpose, and only once before the challenge expires. It removes the challenge in the same step, so nobody can use it again even if a later check fails. The purpose is `register` or `request`. Make a `register` challenge last longer than your app [keeps retrying](/guide/app-attest#register-a-key-once).
 - `saveKey` stores a key, and throws an error if the key is already registered.
 - `findKey` returns the stored key of this user.
 - `saveSignCount` stores the new counter only if it is higher than the stored one, and throws an error if it is not.

@@ -137,7 +137,7 @@ Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UN
 
 다음 함수는 쓰는 데이터베이스에 맞춰 직접 만듭니다.
 
-- `takeChallenge`는 서버가 이 사용자에게 이 용도로 발급한 challenge일 때만, 만료되기 전에 한 번만 `true`를 돌려줍니다. 용도는 `register`(등록)와 `request`(요청)입니다. 등록용 challenge의 유효 시간은 앱이 [재시도하는 기간](/ko/guide/app-attest#register-a-key-once)보다 길게 두세요.
+- `takeChallenge`는 서버가 이 사용자에게 이 용도로 발급한 challenge일 때만, 만료되기 전에 한 번만 `true`를 돌려줍니다. 찾은 challenge는 그 자리에서 바로 지워, 뒤의 검증이 실패해도 다시 쓸 수 없게 하세요. 용도는 `register`(등록)와 `request`(요청)입니다. 등록용 challenge의 유효 시간은 앱이 [재시도하는 기간](/ko/guide/app-attest#register-a-key-once)보다 길게 두세요.
 - `saveKey`는 키를 저장하고, 이미 등록한 키라면 오류를 던집니다.
 - `findKey`는 이 사용자의 저장된 키를 돌려줍니다.
 - `saveSignCount`는 새 카운터가 저장된 값보다 클 때만 저장하고, 크지 않으면 오류를 던집니다.
