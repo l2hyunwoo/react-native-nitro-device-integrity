@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-선택적으로 설치하는 하드웨어 기반 device attestation 패키지 [`react-native-nitro-device-integrity`](../package/README-ko.md)의 예제입니다. Android는 Play Integrity, iOS는 App Attest + DeviceCheck를 사용합니다.
+[`@nitro-device-integrity/react-native`](../packages/react-native/README-ko.md)을 쓰는 React Native 예제 앱입니다. Android에서는 Play Integrity를, iOS에서는 App Attest와 DeviceCheck를 씁니다.
 
 앱은 device attestation 토큰을 **발급**하고 일부를 화면에 표시합니다. _With a server_ 영역은 토큰을 검증하는 [`example-server`](../example-server/README-ko.md)로 요청을 보냅니다. [API 문서](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/guide/server-verification)의 서버 검증 안내를 참고하세요.
 
@@ -12,17 +12,25 @@
 - **Android**: Cloud 프로젝트 번호 입력 → _Prepare provider_ → _Request integrity token_(Play Integrity Standard)
 - **iOS**: _Generate key_ → _Attest key_ → _Generate assertion_(App Attest), 별도 _DeviceCheck token_ 버튼
 - **With a server**: `error.action`과 서버 응답에 따라 동작하는 보호된 요청(`src/protectedRequest.ts`)과 실기기 확인
-- 기기나 설정이 지원 조건을 충족하지 않을 때의 오류(iOS 시뮬레이터 등)
+- 지원하지 않는 기기이거나 설정이 끝나지 않았을 때 나는 오류(iOS 시뮬레이터 등)
 
 `clientDataHash` / `requestHash`는 자체 SHA-256 구현(`src/utils/hash.ts`)으로 앱 안에서 계산합니다. 네이티브 암호화 의존성은 없습니다.
 
 ## 앱 실행
 
-레포지터리 루트에서:
+저장소 루트에서 의존성을 설치하고 패키지를 빌드하세요. iOS는 처음 빌드하기 전에 Swift 패키지도 설정해야 합니다.
 
 ```bash
-yarn example ios      # iOS (real device required for App Attest)
-yarn example android  # Android (needs Google Play Services)
+yarn
+yarn prepare
+yarn example spm      # iOS만
+```
+
+이어서 앱을 실행하세요.
+
+```bash
+yarn example ios      # iOS(App Attest에는 실기기가 필요함)
+yarn example android  # Android(Google Play 서비스가 필요함)
 ```
 
 이 디렉터리에서:
@@ -32,23 +40,23 @@ yarn ios
 yarn android
 ```
 
-패키지의 `.nitro.ts` API를 바꾸면 레포지터리 루트에서 `yarn nitrogen`를 실행하세요.
+`packages/core`의 `.nitro.ts` API를 바꾸면 저장소 루트에서 `yarn materialize`와 `yarn nitrogen`을 실행하세요.
 
 ## 실제 토큰에 필요한 설정
 
-provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 않은 채 버튼을 누르면 요청이 실패하고 원인을 설명하는 오류가 표시됩니다.
+provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 않은 채 버튼을 누르면 요청이 실패하고 오류가 표시됩니다.
 
 ### iOS(App Attest)
 
-- `ios/NitroDeviceIntegrityDemo.xcworkspace`를 열고 타깃 → *Signing & Capabilities*를 선택하세요.
+- `ios/NitroDeviceIntegrityDemo.xcodeproj`를 열고 타깃 → *Signing & Capabilities*를 선택하세요.
 - **Development Team**과 **소유한 번들 식별자**를 설정하세요. App Attest는 임시 번들 ID로 동작하지 않습니다.
 - **App Attest** 기능은 `NitroDeviceIntegrityDemo.entitlements`에 미리 설정되어 있습니다(`com.apple.developer.devicecheck.appattest-environment = development`).
 - **실제 기기**에서 실행하세요. 시뮬레이터는 App Attest를 지원하지 않습니다.
 
 ### Android(Play Integrity)
 
-- **Google Cloud** 프로젝트를 만들거나 선택하고 Play Integrity API를 켜세요.
-- **Play Console** → *Play Integrity API*에서 연결하세요.
+- **Play Console**에서 앱을 고르고 *Protected with Play*로 가세요.
+- *Play Integrity API* 옆의 *Get started*와 *Link Cloud project*를 차례로 누르고 **Google Cloud** 프로젝트를 고르세요. 연결하면 API도 함께 켜집니다.
 - 앱 입력란에 **Cloud 프로젝트 번호**를 입력하세요.
 - **Google Play Services**가 있는 기기에서 실행하세요(대부분의 실기기 또는 Play Store가 있는 에뮬레이터).
 
@@ -65,7 +73,7 @@ provider를 설정해야 실제 토큰을 받을 수 있습니다. 설정하지 
 
    Android는 `yarn example android --device "<serial>" --no-packager`로 설치하세요.
 
-3. 레포지터리 루트에서 기기를 지정해 해당 플랫폼의 하네스를 실행하세요. 기기를 지정하지 않으면 하네스가 지정 방법을 알려 주고 멈춥니다.
+3. 저장소 루트에서 기기를 지정해 해당 플랫폼의 하네스를 실행하세요. 기기를 지정하지 않으면 하네스가 지정 방법을 알려 주고 멈춥니다.
 
    ```sh
    SIM_DEVICE="<simulator name>" SIM_OS="<iOS version>" yarn example test:e2e:ios

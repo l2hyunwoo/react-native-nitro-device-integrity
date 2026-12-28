@@ -8,8 +8,11 @@
 
 이 저장소는 [Yarn workspaces](https://yarnpkg.com/features/workspaces) 모노레포입니다.
 
-- `package/`: `react-native-nitro-device-integrity` 라이브러리
-- `example/`: Integrity Demo 앱. 로컬 라이브러리를 사용합니다.
+- `packages/core/`: 배포하는 두 패키지가 함께 쓰는 소스
+- `packages/react-native/`: `@nitro-device-integrity/react-native` 패키지
+- `packages/nitro-ui/`: `@nitro-device-integrity/nitro-ui` 패키지. Bun을 쓰고 `bun.lock`을 따로 사용합니다.
+- `example/`: React Native용 Integrity Demo 앱. 로컬 패키지를 사용합니다.
+- `example-nitro-ui/`: NitroUI용 예제 앱. Bun을 쓰고 `bun.lock`을 따로 사용합니다.
 - `example-server/`: 데모 앱의 토큰을 검증하는 예제 서버. `yarn.lock`을 따로 사용합니다.
 - `docs/`: [문서 사이트](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/next/ko/). `yarn.lock`을 따로 사용합니다.
 
@@ -25,13 +28,19 @@ yarn
 yarn nitrogen
 ```
 
-라이브러리 빌드(Nitrogen, JavaScript, 타입, Expo config plugin):
+두 패키지가 함께 쓰는 코드는 `packages/core/`에서만 고칩니다. 고친 뒤에는 다음 명령으로 두 패키지에 복사합니다. 복사본이 다르면 CI가 실패합니다.
+
+```sh
+yarn materialize
+```
+
+React Native 패키지 빌드(Nitrogen, JavaScript, 타입, Expo config plugin):
 
 ```sh
 yarn prepare
 ```
 
-데모를 실행하려면 `yarn pod`로 iOS pod를 설치한 뒤 `yarn example ios` 또는 `yarn example android`를 실행합니다. JavaScript 변경은 다시 빌드하지 않아도 반영되고, 네이티브 변경은 다시 빌드해야 합니다.
+데모는 `yarn example android` 또는 `yarn example ios`로 실행합니다. iOS는 처음 빌드하기 전에 `yarn example spm`으로 Swift 패키지를 설정합니다. 데모는 CocoaPods를 쓰지 않습니다. JavaScript 변경은 다시 빌드하지 않아도 반영되고, 네이티브 변경은 다시 빌드해야 합니다.
 
 ## 테스트
 
@@ -45,7 +54,7 @@ yarn prepare
 | `example-server/`에서 `yarn test` | 서버 검증과 데모 앱의 요청 흐름 | `example-server/`에서 `yarn install` |
 | `yarn test:security` | 패치한 간접 의존성([`.yarn/patches`](.yarn/patches/README.md)) | workspace 의존성 |
 
-Android 테스트는 `package/android/src/test`에 있고, 데모의 Gradle 프로젝트에서 JUnit과 Google SDK mock으로 실행합니다. iOS 테스트는 실제 Swift 코드를 작은 플랫폼 대역과 함께 컴파일합니다. 두 테스트 모두 Google·Apple 서버를 호출하지 않습니다.
+Android 테스트는 `packages/react-native/android/src/test`에 있고, 데모의 Gradle 프로젝트에서 JUnit과 Google SDK mock으로 실행합니다. iOS 테스트는 실제 Swift 코드를 작은 플랫폼 대역과 함께 컴파일합니다. 두 테스트 모두 Google·Apple 서버를 호출하지 않습니다.
 
 기기에서 네이티브 거부가 JavaScript로 전달되는지 확인하려면 [Integrity Demo harness 안내](example/README-ko.md#기기-테스트)를 따르세요.
 
@@ -67,13 +76,15 @@ yarn dev
 
 ## 배포
 
-배포되는 패키지를 바꾸는 PR에는 changeset을 넣습니다.
+배포되는 패키지를 바꾸는 PR에는 changeset을 넣습니다. 두 패키지는 항상 같은 버전으로 배포하므로, NitroUI 패키지만 바꿨어도 `@nitro-device-integrity/react-native`를 고릅니다.
 
 ```sh
 yarn changeset
 ```
 
-변경이 `main`에 들어가면 Publish 워크플로가 Version PR을 엽니다. 이 PR을 merge하면 새 버전이 provenance와 함께 npm에 배포되고 `react-native-nitro-device-integrity@<version>` 태그와 GitHub Release가 만들어집니다.
+변경이 `v2`에 들어가면 Publish next 워크플로가 Version PR을 엽니다. 이 PR을 병합하면 두 패키지가 provenance와 함께 `next` 태그로 npm에 배포되고, `@nitro-device-integrity/react-native@<version>` 태그와 GitHub 사전 배포 릴리스가 만들어집니다. 0.x 패키지는 `main`에서 배포합니다.
+
+배포한 뒤 `latest`가 더 오래된 사전 배포 버전이면 워크플로가 `latest`를 새 버전으로 옮깁니다. 이 단계가 동작하려면 각 패키지의 trusted publisher에 **Allow npm dist-tag**가 켜져 있어야 합니다. npm이 거절하면 직접 실행할 명령을 경고로 보여 줍니다.
 
 ## PR
 
