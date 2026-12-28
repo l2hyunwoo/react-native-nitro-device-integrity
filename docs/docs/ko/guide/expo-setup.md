@@ -6,9 +6,13 @@ translationOf: guide/expo-setup.md
 
 `@nitro-device-integrity/react-native`에는 별도의 config plugin이 있습니다. 0.x와 같은 plugin이며 2.x에서는 아직 검증하지 않았습니다.
 
+[Expo 개발 빌드](https://docs.expo.dev/develop/development-builds/introduction/) 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다.
+
 ```bash
-npx expo install @nitro-device-integrity/react-native@next
+npx expo install @nitro-device-integrity/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
+
+이어서 앱 설정에 plugin을 추가합니다. 패키지를 설치하거나 plugin 옵션을 바꾼 뒤에는 개발 빌드를 새로 만드세요.
 
 ```json
 {

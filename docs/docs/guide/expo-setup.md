@@ -2,9 +2,13 @@
 
 `@nitro-device-integrity/react-native` has its own config plugin. It is the same plugin as in 0.x and has not been tested with 2.x.
 
+Use an [Expo development build](https://docs.expo.dev/develop/development-builds/introduction/) or EAS Build. Expo Go does not include this native module.
+
 ```bash
-npx expo install @nitro-device-integrity/react-native@next
+npx expo install @nitro-device-integrity/react-native@next react-native-nitro-modules@1.0.0-nightly.145.g8bde43445887 nitro-core@1.0.0-nightly.145.g8bde43445887
 ```
+
+Then add the plugin to your app config. Make a new development build after you install the package or change the plugin options.
 
 ```json
 {
