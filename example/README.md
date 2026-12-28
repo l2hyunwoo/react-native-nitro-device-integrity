@@ -2,9 +2,8 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-Demonstration app for [`react-native-nitro-device-integrity`](../package) —
-opt-in, hardware-backed device attestation (Play Integrity on Android, App
-Attest + DeviceCheck on iOS).
+This React Native app shows how to use [`@nitro-device-integrity/react-native`](../packages/react-native):
+Play Integrity on Android, and App Attest and DeviceCheck on iOS.
 
 The app **issues** attestation tokens and shows them on screen (truncated). The
 _With a server_ section sends requests to [`example-server`](../example-server),
@@ -28,7 +27,15 @@ SHA-256 (`src/utils/hash.ts`) — no native crypto dependency.
 
 ## Running the app
 
-From the repository root:
+From the repository root, install the dependencies and build the package. On iOS, also set up the Swift packages before the first build:
+
+```bash
+yarn
+yarn prepare
+yarn example spm      # iOS only
+```
+
+Then run the app:
 
 ```bash
 yarn example ios      # iOS (real device required for App Attest)
@@ -42,18 +49,17 @@ yarn ios
 yarn android
 ```
 
-After changing the package's `.nitro.ts` API, run `yarn nitrogen`
-from the repo root.
+After you change the `.nitro.ts` API in `packages/core`, run `yarn materialize` and
+`yarn nitrogen` from the repository root.
 
 ## Setup required for real tokens
 
-Attestation only returns real tokens once the provider is configured. Without
-this, the buttons reject with an explanatory error (which is itself a useful
-thing to see).
+You get real tokens only after you finish this setup. Until then, each button
+shows an error that tells what is missing.
 
 ### iOS (App Attest)
 
-- Open `ios/NitroDeviceIntegrityDemo.xcworkspace`, select the target →
+- Open `ios/NitroDeviceIntegrityDemo.xcodeproj`, select the target →
   _Signing & Capabilities_.
 - Set your **Development Team** and a **bundle identifier you own** (App Attest
   does not work with a placeholder bundle ID).
@@ -64,8 +70,9 @@ thing to see).
 
 ### Android (Play Integrity)
 
-- Create/select a **Google Cloud** project and enable the Play Integrity API.
-- Link it in **Play Console** → _Play Integrity API_.
+- In the **Play Console**, select your app, and go to _Protected with Play_.
+- Next to _Play Integrity API_, select _Get started_, then _Link Cloud project_,
+  and choose a **Google Cloud** project. Linking also turns on the API.
 - Enter that **Cloud project number** in the app's input field.
 - Run on a device with **Google Play Services** (most physical devices;
   emulators with Play Store).

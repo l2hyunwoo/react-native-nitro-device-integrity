@@ -55,7 +55,7 @@ const token = await integrity.requestIntegrityToken(await base64Sha256(request))
 iOS, with App Attest:
 
 ```ts
-const keyId = await integrity.generateKey() // once per installation; save it
+const keyId = await integrity.generateKey() // one key for each user account on a device; save it
 const attestation = await integrity.attestKey(keyId, await base64Sha256(serverChallenge)) // once per key
 const clientData = JSON.stringify({ challenge: freshChallenge, payload })
 const assertion = await integrity.generateAssertion(keyId, await base64Sha256(clientData)) // every request
