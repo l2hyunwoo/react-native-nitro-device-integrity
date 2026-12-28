@@ -1,10 +1,10 @@
 # Protect a Request on iOS
 
-App Attest registers a key, then signs each request with it. Use a separate key for each user account on a device, and register a new key after the user reinstalls the app, moves to another device, or restores a backup. Use a physical device, and first finish the [Apple setup](/guide/platform-setup#ios-app-attest--devicecheck).
+With App Attest, your app registers a key with your server once, then signs each protected request with it. First finish the [Apple setup](/guide/platform-setup#ios-app-attest--devicecheck). You need a physical device, because the iOS Simulator does not support App Attest.
+
+Use a separate key for each user account on a device. Register a new key after the user reinstalls the app, moves to another device, or restores a backup, because the old key is gone.
 
 ## Register a key once
-
-`serverChallenge` is a one-time value from your server. Store the `keyId`, for example in the Keychain, because the library does not store it.
 
 ```typescript
 import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
@@ -12,28 +12,45 @@ import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 const integrity = createDeviceIntegrity();
 
 if (integrity.providerType === 'appAttest') {
-  const keyId = await integrity.generateKey();              // persist this
-  const clientDataHash = base64Sha256(serverChallenge);
-  const attestation = await integrity.attestKey(keyId, clientDataHash); // once
-  await postToYourServer({ keyId, attestation });           // one-time validation
+  const challenge = await fetchChallengeFromYourServer(); // one-time
+  const keyId = await integrity.generateKey();
+  const attestation = await integrity.attestKey(
+    keyId,
+    await base64Sha256(challenge)
+  ); // once for each key
+  await postToYourServer({ keyId, attestation, challenge });
+  await saveKeyId(keyId); // after your server accepts the key
 }
 ```
 
-Keys do not survive an app reinstall. When a call rejects with `INVALID_KEY`, generate and attest a new key.
+You write these functions:
+
+- `fetchChallengeFromYourServer` returns a new random value of at least 16 bytes that your server accepts only once.
+- `base64Sha256` returns the SHA-256 digest of a text as base64. See [an example](/guide/play-integrity#hash-function).
+- `postToYourServer` sends the data to your server, and throws an error if your server refuses it.
+- `saveKeyId` stores the `keyId` for the current user, for example in the Keychain. The library does not store it, and you cannot use the key without it.
+
+If `attestKey` fails with `SERVER_UNAVAILABLE`, try again later with the same `keyId` and the same hash. After any other error from Apple, discard the `keyId` and start with a new key.
 
 ## Sign each request
 
 ```typescript
-const challenge = await fetchChallengeFromYourServer(); // fresh, one-time
+const keyId = await loadKeyId(); // the value from saveKeyId
+const challenge = await fetchChallengeFromYourServer(); // new for each request
 const clientData = JSON.stringify({ challenge, payload });
-const assertion = await integrity.generateAssertion(keyId, base64Sha256(clientData));
+const assertion = await integrity.generateAssertion(
+  keyId,
+  await base64Sha256(clientData)
+);
 await postToYourServer({ keyId, assertion, clientData });
 ```
 
-`base64Sha256`, `fetchChallengeFromYourServer`, and `postToYourServer` are helpers that your app supplies.
+`payload` is the content of your request. `loadKeyId` is your function that reads the stored `keyId`.
 
-Send the exact `clientData` string you hashed so the server can verify the same bytes and compare its embedded challenge with the one it issued for that request.
+Send the same `clientData` string that you hashed. The server needs the same bytes to check the signature. It also compares the challenge inside with the one it issued for this request.
 
-Every call can reject, for example on an unsupported device. Handle the rejection, and do not treat it as a trusted device. See [Errors](/api/errors).
+If a call fails with `INVALID_KEY`, generate and register a new key.
 
-Next, [verify the results on your server](/guide/server-verification#app-attest-ios). For a lighter, device-level signal, see [DeviceCheck](/api/device-check).
+Any call can fail, for example on an unsupported device. Catch the error, and do not trust the device when you have no result. See [Errors](/api/errors).
+
+Next, [verify the results on your server](/guide/server-verification#app-attest-ios). If you only need to keep two bits of state for each device, use [DeviceCheck](/api/device-check).

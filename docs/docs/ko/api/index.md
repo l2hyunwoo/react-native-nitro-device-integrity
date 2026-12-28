@@ -10,7 +10,7 @@ import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 const integrity = createDeviceIntegrity();
 ```
 
-`createDeviceIntegrity()`는 호출할 때마다 새 객체를 만듭니다. `DeviceIntegrityModule`은 패키지를 import할 때 만들어지는 인스턴스입니다.
+`createDeviceIntegrity()`는 호출할 때마다 새 객체를 만듭니다. 패키지를 import할 때 만들어지는 객체인 `DeviceIntegrityModule`도 있습니다. [Play Integrity의 토큰 provider는 객체마다 따로 준비](/ko/guide/play-integrity#prepare-the-provider-once)해야 하므로 앱 전체에서 둘 중 하나만 쓰세요.
 
 | API | 멤버 |
 | --- | --- |
@@ -29,7 +29,12 @@ const integrity = createDeviceIntegrity();
 readonly isSupported: boolean
 ```
 
-확인할 수 있는 범위에서 지원 여부를 반환합니다. Android에서는 Google Play Services를 사용할 수 있으면 `true`를 반환합니다. 이 값이 앱의 Play Integrity API 설정 완료를 **보장하지는 않습니다**. iOS에서는 `DCAppAttestService.shared.isSupported`를 사용합니다. 시뮬레이터에서는 항상 `false`입니다.
+이 기기에서 토큰을 받을 수 있을지 대략 알려 줍니다.
+
+- **Android:** Google Play 서비스를 쓸 수 있으면 `true`입니다. 앱의 Play Integrity 설정이 끝났다는 뜻은 **아닙니다**.
+- **iOS:** 기기가 App Attest를 지원하면 `true`입니다. 시뮬레이터에서는 항상 `false`입니다. [DeviceCheck](/ko/api/device-check)를 지원하는지는 알려 주지 않습니다.
+
+`true`여도 기기가 안전하다는 뜻은 아닙니다. 안전한지는 서버에서만 확인할 수 있습니다.
 
 ### `providerType` {#providertype}
 
@@ -39,7 +44,7 @@ readonly isSupported: boolean
 readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
 ```
 
-기기에서 사용하는 provider를 나타냅니다. 플랫폼 전용 메서드를 호출하기 전에 이 값을 확인해 클라이언트 코드를 분기하세요.
+이 기기에서 쓸 수 있는 증명 서비스입니다. 한 플랫폼에서만 동작하는 메서드를 호출하기 전에 확인하세요. `isSupported`가 `false`이면 `unsupported`입니다.
 
 ## 버전 표시 {#version-notes}
 

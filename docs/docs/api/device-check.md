@@ -10,6 +10,19 @@ iOS only. On Android, this method rejects with `UNSUPPORTED_PLATFORM`.
 getDeviceCheckToken(): Promise<string>
 ```
 
-Generates an Apple DeviceCheck token (device-level, lighter than App Attest).
-Your server queries/updates the device's 2 bits of state via Apple's DeviceCheck
-API.
+Gets an Apple DeviceCheck token as base64. The token identifies the device. It does not contain your request, so use [App Attest](/api/app-attest) to protect the content of a request.
+
+Send the token to your server. With it, your server can read and change two bits that Apple keeps for each device, for example to remember that a device already used a free trial. See [how to call Apple](/guide/server-verification#devicecheck-ios).
+
+```typescript
+try {
+  const token = await integrity.getDeviceCheckToken();
+  await postToYourServer({ token });
+} catch (error) {
+  // This device gave no token. Let your server decide what to allow.
+}
+```
+
+`integrity` is the object from `createDeviceIntegrity()`, and `postToYourServer` is a function that you write.
+
+`isSupported` and `providerType` describe App Attest, not DeviceCheck. DeviceCheck may work on a device where `providerType` is `unsupported`. Call this method and handle the error. If the device does not support DeviceCheck, `error.code` is `UNSUPPORTED_PLATFORM`.
