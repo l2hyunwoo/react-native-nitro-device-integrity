@@ -4,35 +4,34 @@ description: "Install react-native-nitro-device-integrity, link it with CocoaPod
 
 # Installation
 
-This package is separate from `react-native-nitro-device-info`. It adds Play Integrity, App Attest, and DeviceCheck to your app, and it needs setup in your Google and Apple accounts. Install it only if your server will verify the tokens.
+Install this package only if your server will verify the tokens. You also need to set up your Google and Apple accounts. The package does not need `react-native-nitro-device-info`.
+
+## Requirements
+
+- iOS 14.0 or later, with CocoaPods
+- Android API level 24 or later, with the Google Play Store and Google Play services on the device
+- `react-native-nitro-modules` 0.35.0 or later, but not 1.0
+
+React Native or Nitro may need a newer iOS or Android version than these. We tested this package with React Native 0.89. There is no web version.
+
+## iOS needs CocoaPods
+
+This package does not support Swift Package Manager (SPM), because `react-native-nitro-modules` 0.x has no `Package.swift`. React Native CLI 21.1.2 sets up SPM in new apps with React Native 0.87 or later. If you create a new app, add `--skip-spm`. If your app already uses SPM, switch it to CocoaPods before you continue:
+
+```sh
+npx react-native spm deinit
+```
+
+## Install the package
 
 ```bash
 yarn add react-native-nitro-device-integrity react-native-nitro-modules
 cd ios && pod install
 ```
 
-The package sets iOS 14.0+ and Android API 24+ as native minimums. Its Nitro and React Native dependencies can raise these minimums. Play Integrity requires Google Play Services. DeviceCheck exists from iOS 11, but this package does not support installing on iOS 11.
+Android needs no other step. For Expo, follow [Expo setup](/guide/expo-setup) instead.
 
-Rebuild your native app after installation. There is no web entry point. For Expo, see [Expo setup](/guide/expo-setup).
-
-## iOS needs CocoaPods
-
-Swift Package Manager (SPM) is not supported, because `react-native-nitro-modules` 0.x has no `Package.swift`. New React Native 0.89 apps use SPM by default. Create the app with `--skip-spm`, or switch an existing app to CocoaPods:
-
-```sh
-npx react-native spm deinit
-cd ios && pod install
-```
-
-## Coding agents {#coding-agents}
-
-Versions after 0.2.2 contain a `check` command and a [skill](https://agentskills.io) for coding agents. The skill matches the installed version: when to use the library, how to protect a request, and common mistakes. Agents do not look inside `node_modules`, so link it into your project:
-
-```sh
-npx skills sync
-```
-
-This links the skills of all your dependencies into `.agents/skills`. Review them before use. Run the command again after you add a package.
+Then rebuild your native app. Reloading JavaScript is not enough, because the package has native code.
 
 ## Check the installation
 
@@ -45,4 +44,16 @@ console.log(integrity.providerType); // 'playIntegrity', 'appAttest', or 'unsupp
 console.log(integrity.isSupported);
 ```
 
-The iOS simulator prints `unsupported` and `false`. These values do not confirm your account setup. Next, finish the [Google and Apple setup](/guide/platform-setup).
+The iOS Simulator prints `unsupported` and `false`. These values do not tell you whether your account setup is finished. Next, finish the [Google and Apple setup](/guide/platform-setup).
+
+## Coding agents {#coding-agents}
+
+Versions after 0.2.2 come with a [skill](https://agentskills.io) for coding agents and a [`check` command](/guide/platform-setup#check-your-app). The skill matches the installed version. It tells an agent when to use the library, how to protect a request, and which mistakes to avoid.
+
+Agents do not look inside `node_modules`. Run this command to link the skill into your project:
+
+```sh
+npx skills sync
+```
+
+The command links the skills of all your dependencies into `.agents/skills`. Review them before an agent uses them, and run the command again after you add a package.

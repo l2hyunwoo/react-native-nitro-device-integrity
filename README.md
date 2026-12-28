@@ -9,10 +9,9 @@ Get Play Integrity, App Attest, and DeviceCheck tokens in React Native without F
 | Android  | Play Integrity Standard and Classic |
 | iOS      | App Attest and DeviceCheck          |
 
-This optional package complements [`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info).
-Install it when your app needs tokens that your backend can verify. It adds native dependencies and platform setup separately from the core device information library.
+Install this package only if your server will verify the tokens. You also need to set up your Google and Apple accounts. You do not need [`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info) to use it, but the two work well together: that library checks the device inside your app.
 
-> **Your backend must verify the issued tokens, attestations, and assertions before accepting a protected action.** The library provides the native APIs; your server decides whether to trust a request.
+> **Your server must verify every token, attestation, and assertion before it allows a protected action.** This library only gets them on the device. Your server decides whether to trust a request.
 
 ## Documentation
 
@@ -20,29 +19,32 @@ Install it when your app needs tokens that your backend can verify. It adds nati
 - [Protect a request on Android](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/play-integrity) and [on iOS](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/app-attest)
 - [Verify on your server](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/server-verification)
 - [API reference](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/)
-- [Skill for coding agents](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/installation#coding-agents): `npx skills sync`
+- [Skill for coding agents](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/installation#coding-agents) in versions after 0.2.2: `npx skills sync`
 
 ## Installation
+
+You need iOS 14.0 or later with CocoaPods, or Android API level 24 or later. React Native or Nitro may need newer versions. There is no web version.
+
+**iOS needs CocoaPods.** This package does not support Swift Package Manager (SPM), because `react-native-nitro-modules` 0.x has no `Package.swift`. React Native CLI 21.1.2 sets up SPM in new apps with React Native 0.87 or later. If you create a new app, add `--skip-spm`. If your app already uses SPM, switch it to CocoaPods first:
+
+```sh
+npx react-native spm deinit
+```
+
+Then install the package, and rebuild your native app:
 
 ```sh
 yarn add react-native-nitro-device-integrity react-native-nitro-modules
 cd ios && pod install
 ```
 
-**iOS needs CocoaPods.** Swift Package Manager (SPM) is not supported, because `react-native-nitro-modules` 0.x has no `Package.swift`. New React Native 0.89 apps use SPM by default. Create the app with `--skip-spm`, or switch an existing app to CocoaPods:
+Before you can get a token, finish the setup for your platform:
 
-```sh
-npx react-native spm deinit
-cd ios && pod install
-```
+- **Android:** link a Google Cloud project in the Play Console, and use its project number. The device needs the Google Play Store and Google Play services.
+- **iOS:** set up signing, and add the App Attest capability. To use DeviceCheck, your server also needs a DeviceCheck key from your Apple Developer account.
+- **Expo:** follow the [Expo setup](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/expo-setup). You need the config plugin only for App Attest.
 
-Rebuild your native app after installation. The package targets iOS 14.0+ and Android API 24+; React Native and Nitro dependencies can require newer versions. There is no web entry point.
-
-- **Android:** Google Play Services and a Google Cloud project configured for Play Integrity are required. Link the project in Play Console and use its project number.
-- **iOS:** configure your app's signing and App Attest capability. DeviceCheck server queries need a DeviceCheck key from your Apple Developer account.
-- **Expo:** see the [Expo setup guide](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/expo-setup) for the optional config plugin.
-
-See [platform setup](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/platform-setup) for details.
+For the steps, see [Google and Apple setup](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/guide/platform-setup).
 
 ## Usage
 
@@ -55,29 +57,29 @@ console.log(integrity.providerType); // 'playIntegrity', 'appAttest', or 'unsupp
 console.log(integrity.isSupported);
 ```
 
-`isSupported` checks device availability. It does not confirm that your developer accounts are configured or that server verification will succeed.
+`isSupported` tells you whether the device can probably give you a token. It does not tell you whether your account setup is finished, or whether your server will accept the token.
 
-| Flow                    | App calls                                                                           | Backend responsibility                                        |
-| ----------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Play Integrity Standard | `prepareStandardProvider(projectNumber)`, then `requestIntegrityToken(requestHash)` | Decode the token and validate the request and verdict         |
-| Play Integrity Classic  | `requestClassicIntegrityToken(nonce, projectNumber)`                                | Decode the token and validate the issued nonce and verdict    |
-| App Attest registration | `generateKey()`, then `attestKey(keyId, clientDataHash)`                            | Validate the attestation and store the public key             |
-| App Attest requests     | `generateAssertion(keyId, clientDataHash)`                                          | Verify the signature, fresh challenge, and increasing counter |
-| DeviceCheck             | `getDeviceCheckToken()`                                                             | Use Apple's DeviceCheck server API                            |
+| Method                  | Your app calls                                                                      | Your server does                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Play Integrity Standard | `prepareStandardProvider(projectNumber)`, then `requestIntegrityToken(requestHash)` | Decodes the token, then checks the request and the verdict              |
+| Play Integrity Classic  | `requestClassicIntegrityToken(nonce, projectNumber)`                                | Decodes the token, then checks the nonce that it issued and the verdict |
+| App Attest registration | `generateKey()`, then `attestKey(keyId, clientDataHash)`                            | Verifies the attestation, then stores the public key                    |
+| App Attest requests     | `generateAssertion(keyId, clientDataHash)`                                          | Verifies the signature, the new challenge, and the increasing counter   |
+| DeviceCheck             | `getDeviceCheckToken()`                                                             | Calls Apple's DeviceCheck API                                           |
 
-Your app computes the request hashes and sends the results to your backend. For App Attest, `clientDataHash` must be a base64-encoded, 32-byte SHA-256 digest. Use a fresh server challenge and include the request payload in assertion client data. Persist the `keyId` in your app; the library does not store it for you.
+Your app computes the hashes and sends the results to your server. For App Attest, `clientDataHash` is a 32-byte SHA-256 digest as base64. For each request, hash a new challenge from your server together with the content of the request. Store the `keyId` in your app, because the library does not store it.
 
-Native failures reject the returned promise. Read the error identifier from `error.code`; `error.message` starts with the same code. See [Errors](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/errors) for the codes.
+When a call fails, the Promise rejects. Read `error.code` to see why. `error.message` starts with the same code. In versions after 0.2.2, `error.action` also tells you what to do next. See [Errors](https://l2hyunwoo.github.io/react-native-nitro-device-integrity/api/errors).
 
 ## Limitations
 
-- App Attest is unavailable on the iOS simulator. Use a supported physical device for attestation.
-- A token alone does not establish device trust. Your backend must check the provider's response and apply your access policy.
-- Handle unsupported devices, network failures, and platform quotas. App Attest is not a jailbreak detector, and attestation is one input to your abuse prevention policy.
+- The iOS Simulator does not support App Attest. Use a physical device that supports it.
+- Having a token does not mean that the device is safe. Your server must check it and decide whether to accept the request.
+- Handle devices without support, network failures, and the limits of Google and Apple. App Attest does not detect jailbreaks. Use attestation as one signal among several against abuse.
 
 ## Examples and contributing
 
-The [Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/example) demonstrates the client flows. For source setup and tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md).
+The [Integrity Demo](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/example) shows each call in a real app. To build this repository and run its tests, see [CONTRIBUTING](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/blob/main/CONTRIBUTING.md).
 
 ## License
 
