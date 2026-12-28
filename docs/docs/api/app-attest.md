@@ -1,3 +1,7 @@
+---
+description: "Generate an App Attest key, attest it, and sign requests with generateKey, attestKey, and generateAssertion on iOS."
+---
+
 # App Attest
 
 iOS only. On Android, these methods reject with `UNSUPPORTED_PLATFORM`.

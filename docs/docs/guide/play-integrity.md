@@ -1,3 +1,7 @@
+---
+description: "Protect a request on Android: prepare the provider once, then send a Play Integrity token with each request."
+---
+
 # Protect a Request on Android
 
 Use a Play Integrity Standard token for each request that you protect. First finish the [Google setup](/guide/platform-setup#android-play-integrity).

@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-integrity를 설치하고, iOS에서 CocoaPods로 연결하고, 네이티브 모듈을 불러오는지 확인합니다."
 translationOf: guide/installation.md
 ---
 

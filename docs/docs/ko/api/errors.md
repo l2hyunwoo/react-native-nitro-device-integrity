@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-integrity의 오류 코드와, 실패마다 다시 시도할지, 사용자에게 알릴지, 설정을 고칠지, 멈출지 정하는 방법입니다."
 translationOf: api/errors.md
 ---
 

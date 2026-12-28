@@ -2,7 +2,7 @@
 
 [English](README.md) | [한국어](README-ko.md)
 
-Device attestation for React Native, built on [Nitro Modules](https://nitro.margelo.com/).
+Get Play Integrity, App Attest, and DeviceCheck tokens in React Native without Firebase. Built on [Nitro Modules](https://nitro.margelo.com/).
 
 | Platform | APIs                                |
 | -------- | ----------------------------------- |

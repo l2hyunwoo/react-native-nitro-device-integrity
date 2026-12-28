@@ -1,4 +1,5 @@
 ---
+description: "기기의 사용자 계정마다 App Attest 키를 등록하고, iOS의 React Native 앱에서 보호할 요청마다 서명합니다."
 translationOf: guide/app-attest.md
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: "요청을 받아들이기 전에 백엔드에서 Play Integrity 토큰과 App Attest 서명을 검증합니다."
 translationOf: guide/server-verification.md
 ---
 

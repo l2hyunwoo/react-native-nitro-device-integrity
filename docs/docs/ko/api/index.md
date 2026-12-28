@@ -1,4 +1,5 @@
 ---
+description: "DeviceIntegrity 객체를 만들고, Android와 iOS에서 쓸 수 있는 증명 메서드를 확인합니다."
 translationOf: api/index.md
 ---
 

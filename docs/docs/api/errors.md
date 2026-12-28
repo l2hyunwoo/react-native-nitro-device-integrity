@@ -1,3 +1,7 @@
+---
+description: "Error codes of react-native-nitro-device-integrity, and what to do after each failure: retry, ask the user, fix the setup, or stop."
+---
+
 # Errors
 
 ## What to do after a failure {#what-to-do}
