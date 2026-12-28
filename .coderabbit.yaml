@@ -76,8 +76,9 @@ reviews:
 
     - path: "example-server/**"
       instructions: |
-        Example of the checks in `docs/docs/guide/server-verification.md`. The code and that page must
-        list the same checks, and a check that fails or cannot run refuses the request.
+        Example server for `docs/docs/guide/server-verification.md`. Do not report the checks that the
+        page says this example leaves out. For all other checks, the code and the page must agree,
+        and a check that fails or cannot run refuses the request.
 
     - path: "{docs/docs,package/skills,packages/react-native/skills}/**"
       instructions: |
