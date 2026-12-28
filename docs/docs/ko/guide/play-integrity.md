@@ -61,6 +61,6 @@ Classic 토큰에는 요청 해시 대신 서버가 발급한 일회용 값(nonc
 
 ## Google의 사용 한도 {#limits}
 
-앱 하나가 하루에 요청할 수 있는 토큰은 기본 10,000건입니다. Standard의 준비 호출과 Classic 요청을 합쳐서 셉니다. Google 서버에서 토큰을 해독하는 횟수에도 하루 10,000건의 한도가 따로 있습니다. 기기에 설치된 앱 하나는 1분에 Standard 준비를 5번, Classic 요청을 5번까지 할 수 있습니다. 하루 한도를 늘리려면 [Google의 사용 한도](https://developer.android.com/google/play/integrity/setup#increase-daily)를 참고하세요.
+기본 한도는 모든 기기를 합쳐 앱 하나에 하루 10,000건입니다. Standard의 준비 호출과 Classic 요청이 이 한도에 들어가고, 준비한 뒤에 호출하는 `requestIntegrityToken()`은 들어가지 않습니다. Google 서버에서 토큰을 해독하는 횟수에도 하루 10,000건의 한도가 따로 있습니다. 기기에 설치된 앱 하나는 1분에 Standard 준비를 5번, Classic 요청을 5번까지 할 수 있습니다. 하루 한도를 늘리려면 [Google의 사용 한도](https://developer.android.com/google/play/integrity/setup#increase-daily)를 참고하세요.
 
 이어서 [서버에서 토큰을 검증](/ko/guide/server-verification#play-integrity-android)하세요.

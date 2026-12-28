@@ -57,6 +57,6 @@ A Classic token contains a one-time value (nonce) from your server instead of a 
 
 ## Know Google's limits {#limits}
 
-By default, an app can make 10,000 token requests a day. Google counts Standard preparations and Classic requests together. Decoding tokens on Google's servers has its own limit of 10,000 a day. One installed app can prepare the Standard provider 5 times a minute and make 5 Classic requests a minute. To raise the daily limit, see [Google's usage limits](https://developer.android.com/google/play/integrity/setup#increase-daily).
+By default, Google allows 10,000 calls a day for your whole app, on all devices together. Standard preparations and Classic requests count toward this limit. After you prepare the provider, `requestIntegrityToken()` does not count. Decoding tokens on Google's servers has its own limit of 10,000 a day. One installed app can prepare the Standard provider 5 times a minute and make 5 Classic requests a minute. To raise the daily limit, see [Google's usage limits](https://developer.android.com/google/play/integrity/setup#increase-daily).
 
 Next, [verify the token on your server](/guide/server-verification#play-integrity-android).

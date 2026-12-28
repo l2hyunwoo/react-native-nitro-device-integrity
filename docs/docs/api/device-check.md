@@ -12,7 +12,9 @@ getDeviceCheckToken(): Promise<string>
 
 Gets an Apple DeviceCheck token as base64. The token identifies the device. It does not contain your request, so use [App Attest](/api/app-attest) to protect the content of a request.
 
-Send the token to your server. With it, your server can read and change two bits that Apple keeps for each device, for example to remember that a device already used a free trial. See [how to call Apple](/guide/server-verification#devicecheck-ios).
+Send the token to your server, and use each token only once. Call this method again whenever your server needs to call Apple. Your server may send the same token again only to retry a call that failed.
+
+With the token, your server can read and change two bits that Apple keeps for each device, for example to remember that a device already used a free trial. See [how to call Apple](/guide/server-verification#devicecheck-ios).
 
 ```typescript
 try {

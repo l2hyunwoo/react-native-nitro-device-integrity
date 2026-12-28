@@ -16,7 +16,9 @@ getDeviceCheckToken(): Promise<string>
 
 Apple DeviceCheck 토큰을 base64로 받습니다. 이 토큰은 기기를 식별합니다. 요청 내용은 들어 있지 않으므로 요청 내용을 보호하려면 [App Attest](/ko/api/app-attest)를 쓰세요.
 
-받은 토큰은 서버로 보내세요. 서버는 이 토큰으로 Apple이 기기마다 보관하는 2비트를 읽고 바꿀 수 있습니다. 예를 들어 이미 무료 체험을 쓴 기기인지 기록할 수 있습니다. 방법은 [Apple 호출하기](/ko/guide/server-verification#devicecheck-ios)에 있습니다.
+받은 토큰은 서버로 보내고 한 번만 쓰세요. 서버가 Apple을 호출할 때마다 이 메서드를 다시 호출해 새 토큰을 받으세요. 실패한 호출을 재시도할 때만 서버가 같은 토큰을 다시 보내도 됩니다.
+
+서버는 이 토큰으로 Apple이 기기마다 보관하는 2비트를 읽고 바꿀 수 있습니다. 예를 들어 이미 무료 체험을 쓴 기기인지 기록할 수 있습니다. 방법은 [Apple 호출하기](/ko/guide/server-verification#devicecheck-ios)에 있습니다.
 
 ```typescript
 try {

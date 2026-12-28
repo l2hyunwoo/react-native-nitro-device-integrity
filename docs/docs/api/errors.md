@@ -19,7 +19,7 @@ try {
 
 | `error.code` | Meaning | What to do |
 |---|---|---|
-| `UNSUPPORTED_PLATFORM` | The method is for the other platform, or this iOS device does not support it. | Check `providerType` before you call the method. |
+| `UNSUPPORTED_PLATFORM` | The method is for the other platform, or this iOS device does not support it. | Check `providerType` before you call the method. The exception is `getDeviceCheckToken()`, which does not depend on `providerType`: on iOS, call it and handle the error. |
 | `CLOUD_PROJECT_NUMBER_IS_INVALID` | The project number is not a positive whole number, or it is too large for 64 bits. | Pass the number of your Google Cloud project, not its ID. |
 | `PROVIDER_NOT_PREPARED` | This object has no Standard provider. | Call `prepareStandardProvider()` on the same object first. |
 | `STANDARD_INTEGRITY_ERROR_<numeric code>` | Google's Standard SDK failed. If the provider expired (`-19`), the library has already prepared it again and retried once. It does not retry other failures. | See [Google's codes](#google-codes). |
@@ -44,6 +44,8 @@ The number at the end is the code from Google's SDK, not a name such as `NETWORK
 | `-12` | `GOOGLE_SERVER_UNAVAILABLE` |
 | `-17` (Classic), `-18` (Standard) | `CLIENT_TRANSIENT_ERROR` |
 | `-100` | `INTERNAL_ERROR` |
+
+If you still get `-19` (`INTEGRITY_TOKEN_PROVIDER_INVALID`) after the library's own retry, call `prepareStandardProvider()` again, then request a new token.
 
 For the other codes, retrying does not help until you or the user fix the cause. See Google's [list of codes and fixes](https://developer.android.com/google/play/integrity/error-codes).
 

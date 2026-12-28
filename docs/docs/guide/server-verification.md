@@ -14,9 +14,9 @@ Google encrypts the token. Your server sends it to Google, gets back the content
 
 ### Create a service account
 
-Google decodes tokens only for a service account in the Google Cloud project that is linked to your app.
+To ask Google to decode a token, your server needs a service account in the Google Cloud project that your app uses.
 
-1. In the Google Cloud console, open [Create service account](https://console.cloud.google.com/iam-admin/serviceaccounts/create), and select the project that you linked in [Google setup](/guide/platform-setup#android-play-integrity).
+1. In the Google Cloud console, open [Create service account](https://console.cloud.google.com/iam-admin/serviceaccounts/create), and select the project that you linked in [Google setup](/guide/platform-setup#android-play-integrity). If your app is not on Google Play, select the project where you turned on the Play Integrity API.
 2. Enter a name, and select **Done**. For details, see Google's [Create service accounts](https://docs.cloud.google.com/iam/docs/service-accounts-create).
 3. Give your server the account:
    - On Google Cloud, [attach the service account](https://docs.cloud.google.com/docs/authentication/set-up-adc-attached-service-account) to the service that runs your server. You need no key file.
@@ -97,6 +97,10 @@ Decode each token only once. Google clears the verdicts when you decode the same
 
 A build that does not match Google Play's records gets `UNRECOGNIZED_VERSION` instead of `PLAY_RECOGNIZED`. This can happen with a development build. To check the real verdict, upload the app to a testing track, and install it from Google Play. You can also [choose the verdicts for test accounts](https://developer.android.com/google/play/integrity/additional-tools) in the Play Console.
 
+### If your app is not on Google Play {#outside-google-play}
+
+`PLAY_RECOGNIZED` means that the app matches a version from Google Play, so do not expect it for an app that you distribute only in other ways. Decide on your own condition for the app verdict, and do not just remove the check. Unless the verdict is `UNEVALUATED`, `appIntegrity` also has `packageName`, `certificateSha256Digest`, and `versionCode`. Compare them with the values of your own release.
+
 For the other fields, see [Play Integrity verdicts](https://developer.android.com/google/play/integrity/verdicts).
 
 ## App Attest (iOS)
@@ -105,21 +109,31 @@ Your server checks each key once, then checks the signature of every request. Us
 
 1. **When the app registers a key**, verify the attestation:
    - The certificates lead to Apple's App Attest root certificate.
-   - The attestation contains the challenge that your server issued. Accept each challenge only once.
+   - The attestation contains the challenge that your server issued to this user for registering a key. Accept each challenge only once.
    - The key is the one that `keyId` names, and it belongs to your App ID.
    - The counter is `0`.
    - The environment (`aaguid`) is the one that your server accepts, development or production.
+   - The validation category (`apple_validation_category_01`) is one that you accept. It says how the app was distributed, for example `2` for TestFlight, `3` for development signing, and `4` for the App Store.
+   - The app version (`apple_bundle_version_01`) is one that you accept.
 
-   Then store the public key and the counter for this user and device. Refuse a key that is already registered.
+   Then store the public key and the counter for this user and device. Refuse a key that is already registered. If you may want to [assess fraud risk](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) later, also verify and store the `receipt` from the attestation now.
 2. **For each request**, verify the assertion:
    - The signature matches the exact `clientData` that you received and the stored public key.
    - The App ID is yours.
-   - The challenge in `clientData` is one that your server issued and that nobody has used yet.
+   - The challenge in `clientData` is one that your server issued to this user for a request, and it is unused.
    - The counter is higher than the stored one. Store the new counter.
+   - The validation category and the app version are ones that you accept.
 
-`node-app-attest` checks everything here except the challenges and the stored keys. You write these functions for your database:
+`node-app-attest` 2.2.0 does most of these checks, but some are up to you:
 
-- `takeChallenge` returns `true` only the first time that it gets a challenge from your server, and only until the challenge expires.
+- **Category and version at registration.** Set `authenticatorExtensions` in `verifyAttestation`. `allowedValidationCategories` and `allowedBundleVersions` refuse other values, but an attestation without these values still passes. To refuse that too, add `required: true`. First make sure that all devices you support send both values, because the others can no longer register.
+- **Category and version for each request.** `verifyAssertion` does not check them. If you need this check, read the values from the authenticator data of the assertion yourself.
+- **Receipt.** `verifyAttestation` returns the `receipt` but does not verify it. Follow [Apple's steps](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) before you store it.
+- **Challenges and stored keys.** The library does not store anything.
+
+Write these functions for your database:
+
+- `takeChallenge` returns `true` only if your server issued this challenge to this user for this purpose, and only once before the challenge expires. The purpose is `register` or `request`. Make a `register` challenge last longer than your app [keeps retrying](/guide/app-attest#register-a-key-once).
 - `saveKey` stores a key, and throws an error if the key is already registered.
 - `findKey` returns the stored key of this user.
 - `saveSignCount` stores the new counter only if it is higher than the stored one, and throws an error if it is not.
@@ -134,13 +148,18 @@ const app = {
 
 // Once for each key.
 export async function registerKey({ userId, keyId, attestation, challenge }) {
-  if (!(await takeChallenge(challenge))) throw new Error('Bad challenge');
+  if (!(await takeChallenge({ userId, purpose: 'register', challenge }))) {
+    throw new Error('Bad challenge');
+  }
   const { publicKey } = verifyAttestation({
     ...app,
     keyId,
     challenge,
     attestation: Buffer.from(attestation, 'base64'),
     allowDevelopmentEnvironment: false, // true only on a test server
+    authenticatorExtensions: {
+      allowedValidationCategories: [2, 4], // TestFlight and App Store
+    },
   });
   await saveKey({ userId, keyId, publicKey, signCount: 0 });
 }
@@ -150,7 +169,9 @@ export async function verifyRequest({ userId, keyId, assertion, clientData }) {
   const key = await findKey({ userId, keyId });
   if (!key) throw new Error('Unknown key');
   const { challenge, payload } = JSON.parse(clientData);
-  if (!(await takeChallenge(challenge))) throw new Error('Bad challenge');
+  if (!(await takeChallenge({ userId, purpose: 'request', challenge }))) {
+    throw new Error('Bad challenge');
+  }
   const { signCount } = verifyAssertion({
     ...app,
     assertion: Buffer.from(assertion, 'base64'),
@@ -165,15 +186,17 @@ export async function verifyRequest({ userId, keyId, assertion, clientData }) {
 
 Take `userId` from your own login session, not from the request body. If a function throws an error, refuse the request.
 
-Apps that you install from Xcode use the development environment by default, so a server that accepts only production keys refuses them. Use a separate test server with `allowDevelopmentEnvironment: true`, and do not mix the keys of the two environments.
+Apps that you install from Xcode use the development environment by default, so a server that accepts only production keys refuses them. Use a separate test server with `allowDevelopmentEnvironment: true` that also allows category `3`, and do not mix the keys of the two environments.
 
-Apple also describes how to check the app version and how to assess fraud risk with the receipt. For the full list of checks, see [Validating apps that connect to your server](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server).
+For the full list of checks, see [Validating apps that connect to your server](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server).
 
 ## DeviceCheck (iOS) {#devicecheck-ios}
 
 Apple keeps two bits for each device and the month when they last changed. You decide what the bits mean, for example "this device already used the free trial". Your server sends Apple the token from [`getDeviceCheckToken()`](/api/device-check) to read or change them.
 
 A DeviceCheck token does not contain your request. To protect the content of a request, use App Attest.
+
+Use each token only once. Get a new token from the app for each call to Apple, for example one to read the bits and another to change them. You may send the same token again only to retry a call that failed.
 
 ### Create a DeviceCheck key
 
@@ -235,8 +258,23 @@ export function callDeviceCheck(path, deviceToken, bits = {}) {
     }),
   });
 }
+
+export async function readBits(deviceToken) {
+  const response = await callDeviceCheck('query_two_bits', deviceToken);
+  const text = await response.text();
+  if (response.status !== 200) {
+    throw new Error(`DeviceCheck returned ${response.status}: ${text}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null; // Apple has no saved bits for this device
+  }
+}
 ```
 
-`await callDeviceCheck('update_two_bits', token, { bit0: true })` sets the first bit. A status other than `200` means that the call failed. Apple also answers `200` with `Bit State Not Found` when it has no bits for the device, so check the content before you read it as JSON.
+`await callDeviceCheck('update_two_bits', token, { bit0: true })` sets the first bit. A status other than `200` means that the call failed.
+
+`readBits` returns `null` when Apple has no saved bits for the device. Apple answers `200` in that case too, but without the JSON. Treat an answer that is not JSON this way only when the status is `200`, and do not compare its text.
 
 For all fields and status codes, see Apple's [Accessing and modifying per-device data](https://developer.apple.com/documentation/devicecheck/accessing-and-modifying-per-device-data).

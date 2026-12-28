@@ -23,7 +23,7 @@ try {
 
 | `error.code` | 의미 | 할 일 |
 | --- | --- | --- |
-| `UNSUPPORTED_PLATFORM` | 다른 플랫폼 전용 메서드이거나, 이 iOS 기기가 지원하지 않습니다. | 메서드를 호출하기 전에 `providerType`을 확인하세요. |
+| `UNSUPPORTED_PLATFORM` | 다른 플랫폼 전용 메서드이거나, 이 iOS 기기가 지원하지 않습니다. | 메서드를 호출하기 전에 `providerType`을 확인하세요. `getDeviceCheckToken()`은 `providerType`과 관계없으므로 iOS에서 바로 호출하고 오류를 처리하세요. |
 | `CLOUD_PROJECT_NUMBER_IS_INVALID` | 프로젝트 번호가 양의 정수가 아니거나 64비트에 담기에 너무 큽니다. | Google Cloud 프로젝트의 ID가 아니라 번호를 넘기세요. |
 | `PROVIDER_NOT_PREPARED` | 이 객체에 준비된 Standard 토큰 provider가 없습니다. | 같은 객체에서 `prepareStandardProvider()`를 먼저 호출하세요. |
 | `STANDARD_INTEGRITY_ERROR_<숫자 코드>` | Google의 Standard SDK에서 실패했습니다. 토큰 provider가 만료된 경우(`-19`)라면 라이브러리가 이미 다시 준비하고 한 번 재시도한 뒤입니다. 다른 오류는 재시도하지 않습니다. | [Google의 코드](#google-codes)를 확인하세요. |
@@ -48,6 +48,8 @@ try {
 | `-12` | `GOOGLE_SERVER_UNAVAILABLE` |
 | `-17`(Classic), `-18`(Standard) | `CLIENT_TRANSIENT_ERROR` |
 | `-100` | `INTERNAL_ERROR` |
+
+라이브러리가 재시도한 뒤에도 `-19`(`INTEGRITY_TOKEN_PROVIDER_INVALID`)가 나오면 `prepareStandardProvider()`를 다시 호출하고 토큰을 새로 요청하세요.
 
 다른 코드는 개발자나 사용자가 원인을 고치기 전에는 다시 시도해도 소용없습니다. Google의 [코드와 해결 방법 목록](https://developer.android.com/google/play/integrity/error-codes)을 참고하세요.
 

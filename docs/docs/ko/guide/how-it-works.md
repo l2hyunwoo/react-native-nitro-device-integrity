@@ -21,7 +21,7 @@ translationOf: guide/how-it-works.md
 | 기기에서 토큰, attestation, assertion 받기 | **라이브러리** |
 | 요청 데이터를 만들고 SHA-256으로 해시하기 | 앱 |
 | 받은 값을 서버로 보내기 | 앱 |
-| 토큰 복호화, 서명 검증, 판정 확인 | **서버** |
+| 토큰 해독, 서명 검증, 판정 확인 | **서버** |
 | App Attest `keyId` 저장 | 앱(라이브러리는 저장하지 않음) |
 | Google과 Apple 계정 설정 | 개발자 |
 
@@ -29,12 +29,12 @@ attestation은 키가 진짜 앱의 것이라고 Apple이 증명한 값이고, a
 
 ## 요청을 보호하는 순서 {#the-flow-of-a-protected-request}
 
-1. 앱이 서버에서 일회용 값(challenge)을 받거나 요청을 해시합니다. API에 따라 하나만 하거나 둘 다 합니다.
+1. 앱이 서버에서 일회용 값(challenge)을 받거나 요청을 해시합니다. Play Integrity와 App Attest는 하나만 하거나 둘 다 하고, DeviceCheck에는 둘 다 필요 없습니다.
 2. 앱이 이 라이브러리를 호출해서 서버만 확인할 수 있는 값을 받습니다.
 3. 앱이 그 값과 요청을 서버로 보냅니다.
 4. 서버가 값을 검증하고 요청을 받을지 정합니다.
 
-코드는 [Android](/ko/guide/play-integrity), [iOS](/ko/guide/app-attest), [서버 검증](/ko/guide/server-verification) 쪽에 있습니다.
+코드는 [Android](/ko/guide/play-integrity), [iOS](/ko/guide/app-attest), [서버 검증](/ko/guide/server-verification) 문서에 있습니다.
 
 ## Attestation과 로컬 탐지 {#attestation-or-local-detection}
 

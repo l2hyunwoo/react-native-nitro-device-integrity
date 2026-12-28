@@ -16,7 +16,7 @@ import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 const integrity = createDeviceIntegrity();
 
 if (integrity.providerType === 'appAttest') {
-  const challenge = await fetchChallengeFromYourServer(); // 일회용
+  const challenge = await fetchChallengeFromYourServer('register');
   const keyId = await integrity.generateKey();
   const attestation = await integrity.attestKey(
     keyId,
@@ -29,18 +29,20 @@ if (integrity.providerType === 'appAttest') {
 
 다음 함수는 직접 만듭니다.
 
-- `fetchChallengeFromYourServer`는 서버가 한 번만 받아들이는 새 임의 값을 가져옵니다. 16바이트 이상으로 만드세요.
+- `fetchChallengeFromYourServer`는 서버에서 새 임의 값을 가져옵니다. 16바이트 이상으로 만드세요. 서버는 이 값을 같은 사용자에게서, 넘긴 용도로, 한 번만 받아들입니다. 용도는 새 키를 등록할 때는 `register`, 요청에 서명할 때는 `request`입니다.
 - `base64Sha256`은 문자열의 SHA-256 해시를 base64로 돌려줍니다. [예제](/ko/guide/play-integrity#hash-function)를 참고하세요.
 - `postToYourServer`는 데이터를 서버로 보내고, 서버가 거절하면 오류를 던집니다.
 - `saveKeyId`는 현재 사용자의 `keyId`를 Keychain 같은 곳에 저장합니다. 라이브러리는 `keyId`를 저장하지 않으며, 이 값이 없으면 키를 쓸 수 없습니다.
 
-`attestKey`가 `SERVER_UNAVAILABLE`로 실패하면 나중에 같은 `keyId`와 같은 해시로 다시 시도하세요. Apple에서 다른 오류가 오면 그 `keyId`를 버리고 새 키로 다시 시작하세요.
+`attestKey`가 `SERVER_UNAVAILABLE`로 실패하면 나중에 같은 `keyId`와 같은 해시로 다시 시도하세요. 재시도하는 동안에는 `keyId`와 challenge를 보관하고, 등록용 challenge의 유효 시간은 앱이 재시도하는 기간보다 길게 두세요.
+
+Apple에서 다른 오류가 오거나 서버가 attestation을 거절하면 그 `keyId`를 버리고, 새 키와 새 challenge로 다시 시작하세요.
 
 ## 요청마다 서명하기 {#sign-each-request}
 
 ```typescript
 const keyId = await loadKeyId(); // saveKeyId로 저장한 값
-const challenge = await fetchChallengeFromYourServer(); // 요청마다 새로
+const challenge = await fetchChallengeFromYourServer('request');
 const clientData = JSON.stringify({ challenge, payload });
 const assertion = await integrity.generateAssertion(
   keyId,
@@ -51,7 +53,7 @@ await postToYourServer({ keyId, assertion, clientData });
 
 `payload`는 요청의 내용입니다. `loadKeyId`는 저장한 `keyId`를 읽어 오는 함수로, 직접 만듭니다.
 
-해시할 때 쓴 `clientData` 문자열을 그대로 보내세요. 한 바이트라도 다르면 서버가 서명을 확인하지 못합니다. 서버는 문자열 안의 challenge가 이 요청에 발급한 값인지도 확인해야 합니다.
+challenge는 요청마다 새로 받으세요. 해시할 때 쓴 `clientData` 문자열을 그대로 보내세요. 한 바이트라도 다르면 서버가 서명을 확인하지 못합니다. 서버는 문자열 안의 challenge가 이 요청에 발급한 값인지도 확인해야 합니다.
 
 호출이 `INVALID_KEY`로 실패하면 새 키를 만들어 등록하세요.
 
