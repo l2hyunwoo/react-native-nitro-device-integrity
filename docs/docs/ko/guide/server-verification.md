@@ -9,7 +9,7 @@ translationOf: guide/server-verification.md
 
 바로 실행해 볼 수 있는 작은 서버가 필요하면 [`example-server`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/v2/example-server)를 보세요. Play Integrity와 App Attest 결과를 검증하고, 실패했을 때 앱이 할 일을 알려 줍니다. 테스트에는 실제 Apple attestation을 쓰지만, Google 서버나 실제 기기로는 아직 확인하지 않았습니다.
 
-`example-server`에는 로그인이 없어 challenge와 키를 사용자에게 묶지 않고, validation category도 확인하지 않습니다. 실제 서버에는 이 페이지의 확인을 더하세요.
+`example-server`에는 로그인이 없어 challenge와 키를 사용자에게 묶지 않고, validation category와 앱 버전도 확인하지 않습니다. 실제 서버에는 이 페이지의 확인을 더하세요.
 
 예제는 Node.js 24 이상에서 실행합니다. Google의 [`google-auth-library`](https://github.com/googleapis/google-cloud-node-core/tree/main/packages/google-auth-library-nodejs)와 커뮤니티 라이브러리인 [`node-app-attest`](https://github.com/uebelack/node-app-attest)를 씁니다.
 
