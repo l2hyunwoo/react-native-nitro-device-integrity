@@ -82,7 +82,7 @@ Add a changeset to every pull request that changes a published package. Select `
 yarn changeset
 ```
 
-When changes land on `v2`, the Publish next workflow opens a Version PR. Merging it publishes both packages to npm with the `next` tag. The 0.x package is released from `main`.
+When changes land on `v2`, the Publish next workflow opens a Version PR. Merging it publishes both packages to npm with the `next` tag and provenance, and creates the tag `@nitro-device-integrity/react-native@<version>` and a GitHub prerelease. The 0.x package is released from `main`.
 
 After publishing, the workflow moves `latest` to the new version while `latest` is an older prerelease. For this step, the trusted publisher of each package must have **Allow npm dist-tag**. If npm refuses it, the job prints a warning with the command to run by hand.
 

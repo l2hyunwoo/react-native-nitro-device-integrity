@@ -55,7 +55,7 @@ After you change the `.nitro.ts` API in `packages/core`, run `yarn materialize` 
 ## Setup required for real tokens
 
 You get real tokens only after you finish this setup. Until then, each button
-shows an error that tells what is missing.
+shows an error.
 
 ### iOS (App Attest)
 

@@ -82,7 +82,7 @@ yarn dev
 yarn changeset
 ```
 
-변경이 `v2`에 들어가면 Publish next 워크플로가 Version PR을 엽니다. 이 PR을 병합하면 두 패키지가 `next` 태그로 npm에 배포됩니다. 0.x 패키지는 `main`에서 배포합니다.
+변경이 `v2`에 들어가면 Publish next 워크플로가 Version PR을 엽니다. 이 PR을 병합하면 두 패키지가 provenance와 함께 `next` 태그로 npm에 배포되고, `@nitro-device-integrity/react-native@<version>` 태그와 GitHub 사전 배포 릴리스가 만들어집니다. 0.x 패키지는 `main`에서 배포합니다.
 
 배포한 뒤 `latest`가 더 오래된 사전 배포 버전이면 워크플로가 `latest`를 새 버전으로 옮깁니다. 이 단계가 동작하려면 각 패키지의 trusted publisher에 **Allow npm dist-tag**가 켜져 있어야 합니다. npm이 거절하면 직접 실행할 명령을 경고로 보여 줍니다.
 
