@@ -1,7 +1,6 @@
 # Errors
 
-Read the code from `error.code` _(since v0.2.0)_. `error.message` is
-`<code>: <description>`, and `error.cause` is the original native error.
+When a call fails, read `error.code` _(since v0.2.0)_ to see why. `error.message` is `<code>: <description>`, and `error.cause` is the original native error. Do not trust the device when a call fails.
 
 ```typescript
 try {
@@ -16,23 +15,40 @@ try {
 }
 ```
 
-Earlier versions have no `error.code`, and their messages have platform text
-before the code. `error.message.includes('<code>')` works in every version.
+## Error codes
 
-| `error.code` | Meaning |
+| `error.code` | Meaning | What to do |
+|---|---|---|
+| `UNSUPPORTED_PLATFORM` | The method is for the other platform, or this iOS device does not support it. | Check `providerType` before you call the method. The exception is `getDeviceCheckToken()`, which does not depend on `providerType`: on iOS, call it and handle the error. |
+| `CLOUD_PROJECT_NUMBER_IS_INVALID` | The project number is not a positive whole number, or it is too large for 64 bits. | Pass the number of your Google Cloud project, not its ID. |
+| `PROVIDER_NOT_PREPARED` | This object has no Standard provider. | Call `prepareStandardProvider()` on the same object first. |
+| `STANDARD_INTEGRITY_ERROR_<numeric code>` | Google's Standard SDK failed. If the provider expired (`-19`), the library has already prepared it again and retried once. It does not retry other failures. | See [Google's codes](#google-codes). |
+| `CLASSIC_INTEGRITY_ERROR_<numeric code>` | Google's Classic SDK failed. The library does not retry. | See [Google's codes](#google-codes). |
+| `INVALID_BASE64` | On iOS, `clientDataHash` is not valid base64. | Encode the SHA-256 digest as standard base64. |
+| `INVALID_INPUT` | On iOS, the hash is not 32 bytes, or Apple rejected the input. | Pass the digest itself as base64, not its hex text. |
+| `INVALID_KEY` | The App Attest key is missing, not attested, or already attested. | Generate and attest a new key. |
+| `SERVER_UNAVAILABLE` | `attestKey` could not reach Apple. | Try again later with the same `keyId` and hash. |
+| `FEATURE_UNSUPPORTED` | The device does not support the service. | Do not retry. |
+| `UNKNOWN_SYSTEM_FAILURE`, `UNKNOWN` | Apple gave no cause. | If `attestKey` failed, discard the key and generate a new one before you try again. |
+
+Other errors, such as a wrong argument type, arrive unchanged and have no `error.code`.
+
+## Google's codes {#google-codes}
+
+The number at the end is the code from Google's SDK, not a name such as `NETWORK_ERROR`. Google tells you to retry these codes, and to wait longer before each retry:
+
+| Number | Google's name |
 |---|---|
-| `UNSUPPORTED_PLATFORM` | Platform-specific method called on the wrong platform, or unavailable iOS hardware. |
-| `CLOUD_PROJECT_NUMBER_IS_INVALID` | Project number is not a positive signed 64-bit integer string. |
-| `PROVIDER_NOT_PREPARED` | Call `prepareStandardProvider` before requesting a Standard token. |
-| `STANDARD_INTEGRITY_ERROR_<numeric code>` | Standard SDK failure. Provider invalidation (`-19`) is refreshed and retried once; other failures are returned directly. |
-| `CLASSIC_INTEGRITY_ERROR_<numeric code>` | Classic SDK failure; no automatic retry. |
-| `INVALID_BASE64` | iOS `clientDataHash` is not valid base64. |
-| `INVALID_INPUT` | iOS hash does not decode to 32 bytes, or Apple reports invalid input. |
-| `INVALID_KEY`, `SERVER_UNAVAILABLE`, `FEATURE_UNSUPPORTED`, `UNKNOWN_SYSTEM_FAILURE`, `UNKNOWN` | Mapped Apple DeviceCheck / App Attest failures. |
+| `-3` | `NETWORK_ERROR` |
+| `-8` | `TOO_MANY_REQUESTS` |
+| `-12` | `GOOGLE_SERVER_UNAVAILABLE` |
+| `-17` (Classic), `-18` (Standard) | `CLIENT_TRANSIENT_ERROR` |
+| `-100` | `INTERNAL_ERROR` |
 
-Errors without one of these codes, such as a wrong argument type, are passed
-through unchanged and have no `error.code`.
+If you still get `-19` (`INTEGRITY_TOKEN_PROVIDER_INVALID`) after the library's own retry, call `prepareStandardProvider()` again, then request a new token.
 
-Numeric SDK codes are preserved, rather than translated to symbolic names such
-as `NETWORK_ERROR`. See the [Standard SDK error codes](https://developer.android.com/google/play/integrity/reference/com/google/android/play/core/integrity/model/StandardIntegrityErrorCode).
-Handle the rejection without treating it as a trusted verdict.
+For the other codes, retrying does not help until you or the user fix the cause. See Google's [list of codes and fixes](https://developer.android.com/google/play/integrity/error-codes).
+
+## Versions before 0.2.0 {#earlier-versions}
+
+Versions before 0.2.0 have no `error.code`, and their messages have platform text before the code. `error.message.includes('<code>')` works in every version.
