@@ -2,9 +2,13 @@
 
 The optional `react-native-nitro-device-integrity` package has its own config plugin.
 
+Use an [Expo development build](https://docs.expo.dev/develop/development-builds/introduction/) or EAS Build. Expo Go does not include this native module.
+
 ```bash
-npx expo install react-native-nitro-device-integrity
+npx expo install react-native-nitro-device-integrity react-native-nitro-modules
 ```
+
+Then add the plugin to your app config. Make a new development build after you install the package or change the plugin options.
 
 ```json
 {

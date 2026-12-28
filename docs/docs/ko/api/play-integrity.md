@@ -14,7 +14,7 @@ Android 전용입니다. iOS에서는 `UNSUPPORTED_PLATFORM`으로 reject됩니�
 prepareStandardProvider(cloudProjectNumber: string): Promise<void>
 ```
 
-Play Integrity **Standard** 토큰 provider를 준비합니다. 네이티브에서 provider를 캐시하므로 세션마다 한 번 호출하세요. JavaScript 숫자 정밀도 손실을 막기 위해 `cloudProjectNumber`는 문자열로 전달합니다.
+Play Integrity **Standard** 토큰 provider를 준비합니다. Provider는 이 객체에만 캐시됩니다. 세션마다 한 번 호출하고 [객체를 함께 쓰세요](/ko/guide/play-integrity#prepare-the-provider-once). JavaScript 숫자 정밀도 손실을 막기 위해 `cloudProjectNumber`는 문자열로 전달합니다.
 
 프로젝트 번호가 잘못되면 `error.code`는 `CLOUD_PROJECT_NUMBER_IS_INVALID`입니다. SDK 오류는 `STANDARD_INTEGRITY_ERROR_<숫자 코드>`입니다. 예를 들어 네트워크 오류는 `STANDARD_INTEGRITY_ERROR_-3`입니다. iOS에서는 `UNSUPPORTED_PLATFORM`입니다.
 
