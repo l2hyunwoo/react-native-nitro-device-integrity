@@ -4,7 +4,7 @@ Use a Play Integrity Standard token for each request that you protect. First fin
 
 ## Prepare the provider once
 
-Call this once per session, before the first request. Pass your Cloud project number as a string.
+Each `createDeviceIntegrity()` call returns a new object that keeps its own provider, so create one object and share it in your app. Prepare it once per session, before the first request. Pass your Cloud project number as a string.
 
 ```typescript
 import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';

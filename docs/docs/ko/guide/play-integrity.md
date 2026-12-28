@@ -8,7 +8,7 @@ translationOf: guide/play-integrity.md
 
 ## Provider를 한 번 준비하기 {#prepare-the-provider-once}
 
-세션마다 첫 요청 전에 한 번 호출합니다. Cloud 프로젝트 번호는 문자열로 전달합니다.
+`createDeviceIntegrity()`가 반환하는 객체는 provider를 각자 보관하므로 객체를 하나만 만들어 앱에서 함께 쓰세요. 세션마다 첫 요청 전에 이 객체를 한 번 준비합니다. Cloud 프로젝트 번호는 문자열로 전달합니다.
 
 ```typescript
 import { createDeviceIntegrity } from 'react-native-nitro-device-integrity';

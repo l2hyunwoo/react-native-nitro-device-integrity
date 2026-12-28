@@ -4,7 +4,7 @@ translationOf: guide/app-attest.md
 
 # iOS에서 요청 보호하기
 
-App Attest는 설치마다 키 하나를 등록하고 그 키로 요청에 서명합니다. 실기기를 사용하고, 먼저 [Apple 설정](/ko/guide/platform-setup#ios-app-attest--devicecheck)을 마치세요.
+App Attest는 키를 등록하고 그 키로 요청에 서명합니다. 한 기기에서도 사용자 계정마다 키를 따로 만들고, 앱을 다시 설치하거나 기기를 옮기거나 백업을 복원한 뒤에는 새 키를 등록하세요. 실기기를 사용하고, 먼저 [Apple 설정](/ko/guide/platform-setup#ios-app-attest--devicecheck)을 마치세요.
 
 ## 키를 한 번 등록하기 {#register-a-key-once}
 

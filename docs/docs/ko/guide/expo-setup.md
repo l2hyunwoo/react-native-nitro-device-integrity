@@ -6,9 +6,13 @@ translationOf: guide/expo-setup.md
 
 서버에서 검증할 device attestation 토큰을 발급하는 선택 패키지 `react-native-nitro-device-integrity`에는 별도의 config plugin이 있습니다.
 
+[Expo 개발 빌드](https://docs.expo.dev/develop/development-builds/introduction/) 또는 EAS Build를 사용하세요. Expo Go에는 이 네이티브 모듈이 없습니다.
+
 ```bash
-npx expo install react-native-nitro-device-integrity
+npx expo install react-native-nitro-device-integrity react-native-nitro-modules
 ```
+
+이어서 앱 설정에 plugin을 추가합니다. 패키지를 설치하거나 plugin 옵션을 바꾼 뒤에는 개발 빌드를 새로 만드세요.
 
 ```json
 {
