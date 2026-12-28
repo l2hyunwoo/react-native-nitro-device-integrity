@@ -22,7 +22,7 @@ This file describes the installed version. Types and JSDoc are in `src/DeviceInt
 ## Set up
 
 1. Install `react-native-nitro-device-integrity` and `react-native-nitro-modules`.
-2. iOS needs CocoaPods. This version does not support Swift Package Manager, which new React Native 0.89 apps use by default. Create the app with `--skip-spm`, or run `npx react-native spm deinit` and then `pod install`.
+2. iOS needs CocoaPods. This version does not support Swift Package Manager, which React Native CLI 21.1.2 sets up in new apps with React Native 0.87 or later. Create the app with `--skip-spm`, or run `npx react-native spm deinit` and then `pod install`.
 3. App Attest: add the App Attest capability to the app target in Xcode. In Expo, add `["react-native-nitro-device-integrity", { "appAttest": true }]` to `plugins`. Both also need App Attest turned on for the App ID in the Apple Developer portal.
 4. Play Integrity: link a Google Cloud project in Play Console and pass its **project number** (a string of digits, not the project ID).
 5. Rebuild the native app.
@@ -52,7 +52,7 @@ const token = await integrity.requestIntegrityToken(await base64Sha256(request))
 iOS, with App Attest:
 
 ```ts
-const keyId = await integrity.generateKey() // once per installation; save it
+const keyId = await integrity.generateKey() // one key for each user account on a device; save it
 const attestation = await integrity.attestKey(keyId, await base64Sha256(serverChallenge)) // once per key
 const clientData = JSON.stringify({ challenge: freshChallenge, payload })
 const assertion = await integrity.generateAssertion(keyId, await base64Sha256(clientData)) // every request

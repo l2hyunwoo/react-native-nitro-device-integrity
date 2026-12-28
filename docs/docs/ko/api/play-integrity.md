@@ -1,5 +1,5 @@
 ---
-description: "Android에서 Play Integrity Standard 공급자를 준비하고 Standard나 Classic 토큰을 요청합니다."
+description: "Android에서 Play Integrity Standard 토큰 provider를 준비하고 Standard나 Classic 토큰을 요청합니다."
 translationOf: api/play-integrity.md
 ---
 

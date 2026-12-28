@@ -1,5 +1,5 @@
 ---
-description: "Android에서 요청을 보호합니다. 공급자를 한 번 준비하고 요청마다 Play Integrity 토큰을 보냅니다."
+description: "Android에서 요청을 보호합니다. 토큰 provider를 한 번 준비하고 요청마다 Play Integrity 토큰을 보냅니다."
 translationOf: guide/play-integrity.md
 ---
 

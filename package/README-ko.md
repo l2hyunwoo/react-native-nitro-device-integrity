@@ -9,7 +9,7 @@ Firebase 없이 React Native에서 Play Integrity, App Attest, DeviceCheck 토�
 | Android | Play Integrity Standard와 Classic |
 | iOS     | App Attest와 DeviceCheck          |
 
-이 패키지는 서버에서 토큰을 검증할 때만 설치하세요. Google과 Apple 계정도 설정해야 합니다. [`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info)가 없어도 쓸 수 있지만, 앱 안에서 기기를 검사하는 라이브러리라 함께 쓰기 좋습니다.
+이 패키지는 서버에서 토큰을 검증할 때만 설치하세요. Google과 Apple 계정도 설정해야 합니다. [`react-native-nitro-device-info`](https://github.com/l2hyunwoo/react-native-nitro-device-info)가 없어도 쓸 수 있지만, 그 라이브러리는 앱 안에서 기기를 검사하므로 함께 쓰기 좋습니다.
 
 > **보호할 작업을 허용하기 전에 토큰, attestation, assertion을 모두 서버에서 검증해야 합니다.** 이 라이브러리는 기기에서 값을 받기만 합니다. 요청을 믿을지는 서버가 정합니다.
 

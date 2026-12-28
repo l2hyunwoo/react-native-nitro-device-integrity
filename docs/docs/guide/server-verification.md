@@ -8,6 +8,8 @@ This library only gets the tokens. Your server must verify them before it trusts
 
 For a small server that you can run, see [`example-server`](https://github.com/l2hyunwoo/react-native-nitro-device-integrity/tree/main/example-server). It verifies Play Integrity and App Attest results and tells the app what to do after a failure. Its tests use real Apple attestations, but it has not yet run against Google's servers or with a real device.
 
+`example-server` has no login, so it does not tie challenges and keys to a user. It also does not check the validation category. In your real server, add the checks on this page.
+
 The examples are for Node.js 24 or later. They use Google's [`google-auth-library`](https://github.com/googleapis/google-cloud-node-core/tree/main/packages/google-auth-library-nodejs) and the community library [`node-app-attest`](https://github.com/uebelack/node-app-attest):
 
 ```sh

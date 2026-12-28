@@ -39,7 +39,7 @@ If `attestKey` fails, read [`error.action`](/api/errors#what-to-do):
 - `retry`: Apple could not be reached. Try again later with the same `keyId` and the same hash. Keep the `keyId` and the challenge while you retry, and make the `register` challenge valid for longer than your app keeps retrying.
 - `new-key`: discard the `keyId`, and start with a new key and a new challenge. Do this once. If the new key also fails, stop.
 
-You can attest a key only once. Keep the `keyId`, the challenge, and the `attestation` until your server answers. If the connection to your server fails, send the same values again. Your server must return success for a key that it already registered for this user. If your server refuses the attestation, discard the `keyId` and start with a new key and a new challenge.
+You can attest a key only once. Keep the `keyId`, the challenge, and the `attestation` until your server answers. If the connection to your server fails, wait until the first request ends or times out, then send the same values again. Your server must return success for a key that it already registered for this user. If your server answers that the challenge is already used, start with a new key and a new challenge. If your server refuses the attestation, discard the `keyId` and start with a new key and a new challenge.
 
 ## Sign each request
 
