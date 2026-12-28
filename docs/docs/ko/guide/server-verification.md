@@ -120,7 +120,7 @@ Google Play의 기록과 맞지 않는 빌드에는 `PLAY_RECOGNIZED` 대신 `UN
    - validation category(`apple_validation_category_01`)가 허용하기로 한 값이어야 합니다. 앱을 어떻게 배포했는지 나타내는 값으로, `2`는 TestFlight, `3`은 개발용 서명, `4`는 App Store, `5`는 Enterprise나 ad hoc 배포입니다.
    - 앱 버전(`apple_bundle_version_01`)이 허용하기로 한 값이어야 합니다.
 
-   모두 맞으면 공개 키와 카운터를 사용자와 기기별로 저장하세요. 이미 등록한 키는 거절하세요. 나중에 [부정 사용 위험을 평가](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)하려면 attestation에 든 영수증(`receipt`)도 이때 검증하고 저장하세요.
+   모두 맞으면 공개 키와 카운터를 사용자와 기기별로 저장하세요. 이 사용자가 이미 등록한 키라면 아무것도 바꾸지 말고 성공으로 답하세요. 앱은 첫 응답을 받지 못하면 같은 키를 다시 보냅니다. 다른 사용자의 키는 거절하세요. 나중에 [부정 사용 위험을 평가](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk)하려면 attestation에 든 영수증(`receipt`)도 이때 검증하고 저장하세요.
 2. **요청을 받을 때마다** assertion을 검증합니다.
    - 받은 `clientData`를 그대로 써서, 저장한 공개 키로 서명을 확인해야 합니다.
    - App ID가 내 앱의 것이어야 합니다.
@@ -152,6 +152,7 @@ const app = {
 
 // 키마다 한 번 호출합니다.
 export async function registerKey({ userId, keyId, attestation, challenge }) {
+  if (await findKey({ userId, keyId })) return; // 앱이 같은 키를 다시 보냈습니다
   if (!(await takeChallenge({ userId, purpose: 'register', challenge }))) {
     throw new Error('Bad challenge');
   }

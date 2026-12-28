@@ -36,6 +36,8 @@ if (integrity.providerType === 'appAttest') {
 
 `attestKey`가 `SERVER_UNAVAILABLE`로 실패하면 나중에 같은 `keyId`와 같은 해시로 다시 시도하세요. 재시도하는 동안에는 `keyId`와 challenge를 보관하고, 등록용 challenge의 유효 시간은 앱이 재시도하는 기간보다 길게 두세요.
 
+키는 한 번만 증명받을 수 있습니다. 서버가 답할 때까지 `keyId`, challenge, `attestation`을 보관하세요. 서버와 연결이 끊기면 앞 요청이 끝나거나 시간이 초과된 뒤에 같은 값을 다시 보내세요. 서버는 이 사용자가 이미 등록한 키를 다시 받아도 성공으로 답해야 합니다. 서버가 challenge를 이미 썼다고 답하면 새 키와 새 challenge로 다시 시작하세요.
+
 Apple에서 다른 오류가 오거나 서버가 attestation을 거절하면 그 `keyId`를 버리고, 새 키와 새 challenge로 다시 시작하세요.
 
 ## 요청마다 서명하기 {#sign-each-request}
