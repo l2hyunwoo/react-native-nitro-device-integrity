@@ -1,4 +1,5 @@
 ---
+description: "기기 증명으로 요청을 보호할 때 앱, 서버, Google, Apple이 각각 하는 일을 설명합니다."
 translationOf: guide/how-it-works.md
 ---
 

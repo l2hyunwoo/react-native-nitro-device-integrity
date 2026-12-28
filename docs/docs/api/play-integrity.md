@@ -1,3 +1,7 @@
+---
+description: "Prepare the Play Integrity Standard provider, and request Standard or Classic tokens on Android."
+---
+
 # Play Integrity
 
 Android only. On iOS, these methods reject with `UNSUPPORTED_PLATFORM`.

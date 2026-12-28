@@ -1,3 +1,7 @@
+---
+description: "Install react-native-nitro-device-integrity, link it with CocoaPods on iOS, and check that the native module loads."
+---
+
 # Installation
 
 This package is separate from `react-native-nitro-device-info`. It adds Play Integrity, App Attest, and DeviceCheck to your app, and it needs setup in your Google and Apple accounts. Install it only if your server will verify the tokens.

@@ -1,3 +1,7 @@
+---
+description: "What the app, your server, Google, and Apple each do when you protect a request with device attestation."
+---
+
 # How Attestation Works
 
 Your app asks Google or Apple for a token on the device. Your server verifies that token, then decides whether to accept the request. This library does the first step.

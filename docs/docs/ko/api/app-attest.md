@@ -1,4 +1,5 @@
 ---
+description: "iOS에서 generateKey, attestKey, generateAssertion으로 App Attest 키를 만들고, 증명하고, 요청에 서명합니다."
 translationOf: api/app-attest.md
 ---
 

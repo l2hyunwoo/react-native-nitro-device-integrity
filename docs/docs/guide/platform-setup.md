@@ -1,3 +1,7 @@
+---
+description: "Link a Google Cloud project for Play Integrity, and add the App Attest capability to your Apple app."
+---
+
 # Google and Apple Setup
 
 Tokens are issued only after you set up your developer accounts and app.

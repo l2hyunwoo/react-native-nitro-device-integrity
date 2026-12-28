@@ -1,3 +1,7 @@
+---
+description: "Create a DeviceIntegrity object, and check which attestation methods work on Android and iOS."
+---
+
 # API Reference
 
 ```typescript

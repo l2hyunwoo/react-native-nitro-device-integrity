@@ -1,3 +1,7 @@
+---
+description: "Verify Play Integrity tokens and App Attest assertions on your backend before you accept a request."
+---
+
 # Verify on Your Server
 
 This library stops at issuing the token. Your backend verifies it.

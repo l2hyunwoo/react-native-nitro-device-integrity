@@ -1,4 +1,5 @@
 ---
+description: "react-native-nitro-device-integrity의 config plugin으로 Expo 앱에 App Attest entitlement를 추가합니다."
 translationOf: guide/expo-setup.md
 ---
 

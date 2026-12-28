@@ -1,3 +1,7 @@
+---
+description: "Add the App Attest entitlement to an Expo app with the config plugin of react-native-nitro-device-integrity."
+---
+
 # Expo Setup
 
 The optional `react-native-nitro-device-integrity` package has its own config plugin.

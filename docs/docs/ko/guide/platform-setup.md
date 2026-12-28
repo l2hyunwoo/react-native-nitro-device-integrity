@@ -1,4 +1,5 @@
 ---
+description: "Play Integrity에 쓸 Google Cloud 프로젝트를 연결하고, Apple 앱에 App Attest 기능을 추가합니다."
 translationOf: guide/platform-setup.md
 ---
 

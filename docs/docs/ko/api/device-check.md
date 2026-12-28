@@ -1,4 +1,5 @@
 ---
+description: "getDeviceCheckToken으로 Apple DeviceCheck 토큰을 받고, 서버에서 기기마다 2비트를 읽거나 씁니다."
 translationOf: api/device-check.md
 ---
 

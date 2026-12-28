@@ -1,3 +1,7 @@
+---
+description: "Get an Apple DeviceCheck token with getDeviceCheckToken, and use it on your server to read or set two bits per device."
+---
+
 # DeviceCheck
 
 iOS only. On Android, this method rejects with `UNSUPPORTED_PLATFORM`.
