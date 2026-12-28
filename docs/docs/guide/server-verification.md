@@ -116,7 +116,7 @@ Your server checks each key once, then checks the signature of every request. Us
    - The validation category (`apple_validation_category_01`) is one that you accept. It says how the app was distributed, for example `2` for TestFlight, `3` for development signing, `4` for the App Store, and `5` for enterprise or ad hoc distribution.
    - The app version (`apple_bundle_version_01`) is one that you accept.
 
-   Then store the public key and the counter for this user and device. Refuse a key that is already registered. If you may want to [assess fraud risk](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) later, also verify and store the `receipt` from the attestation now.
+   Then store the public key and the counter for this user and device. If this user already registered the key, answer with success and change nothing, because the app sends the key again when it did not get your first answer. Refuse a key that belongs to another user. If you may want to [assess fraud risk](https://developer.apple.com/documentation/devicecheck/assessing-fraud-risk) later, also verify and store the `receipt` from the attestation now.
 2. **For each request**, verify the assertion:
    - The signature matches the exact `clientData` that you received and the stored public key.
    - The App ID is yours.
@@ -148,6 +148,7 @@ const app = {
 
 // Once for each key.
 export async function registerKey({ userId, keyId, attestation, challenge }) {
+  if (await findKey({ userId, keyId })) return; // the app sent the same key again
   if (!(await takeChallenge({ userId, purpose: 'register', challenge }))) {
     throw new Error('Bad challenge');
   }

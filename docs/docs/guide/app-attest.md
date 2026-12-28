@@ -32,6 +32,8 @@ You write these functions:
 
 If `attestKey` fails with `SERVER_UNAVAILABLE`, try again later with the same `keyId` and the same hash. Keep the `keyId` and the challenge while you retry, and make the `register` challenge valid for longer than your app keeps retrying.
 
+You can attest a key only once. Keep the `keyId`, the challenge, and the `attestation` until your server answers. If the connection to your server fails, wait until the first request ends or times out, then send the same values again. Your server must return success for a key that it already registered for this user. If your server answers that the challenge is already used, start with a new key and a new challenge.
+
 After any other error from Apple, or if your server refuses the attestation, discard the `keyId` and start with a new key and a new challenge.
 
 ## Sign each request
