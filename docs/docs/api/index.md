@@ -6,7 +6,7 @@ import { createDeviceIntegrity } from '@nitro-device-integrity/react-native';
 const integrity = createDeviceIntegrity();
 ```
 
-`createDeviceIntegrity()` creates a new object on each call. `DeviceIntegrityModule` is an instance that the package creates on import.
+`createDeviceIntegrity()` creates a new object on each call. The package also exports `DeviceIntegrityModule`, an object that it creates on import. Use one of them in your whole app, because each object [prepares its own Play Integrity provider](/guide/play-integrity#prepare-the-provider-once).
 
 | API | Members |
 | --- | --- |
@@ -25,9 +25,12 @@ const integrity = createDeviceIntegrity();
 readonly isSupported: boolean
 ```
 
-Best-effort check. On Android, `true` when Google Play Services is available
-(does **not** guarantee the Play Integrity API is onboarded for your app). On
-iOS, `DCAppAttestService.shared.isSupported` — always `false` on the Simulator.
+Tells you whether the device can probably give you a token.
+
+- **Android:** `true` when Google Play services is available. It does **not** mean that you finished the Play Integrity setup for your app.
+- **iOS:** `true` when the device supports App Attest. It is always `false` on the Simulator. It does not cover [DeviceCheck](/api/device-check).
+
+`true` does not mean that the device is safe. Only your server can check that.
 
 ### `providerType`
 
@@ -37,8 +40,7 @@ iOS, `DCAppAttestService.shared.isSupported` — always `false` on the Simulator
 readonly providerType: 'playIntegrity' | 'appAttest' | 'unsupported'
 ```
 
-Which provider backs this device. Branch your client logic on this before
-calling platform-specific methods.
+The attestation service on this device. Check it before you call a method that works on one platform only. It is `unsupported` when `isSupported` is `false`.
 
 ## Version notes
 
